@@ -23,6 +23,12 @@ const VIEWER_BASE = '/molstar/viewer'
 /** Route prefix claimed for every request of this plugin. */
 const BASE = '/molstar'
 
+/**
+ * Version stamped on the viewer module URL. Bumping it here (and remounting the
+ * plugin) makes the browser fetch a fresh adapter without restarting the app.
+ */
+const VIEWER_VERSION = '0.10.0'
+
 /** Directory holding the viewer build shipped with this package. */
 const VIEWER_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'viewer')
 
@@ -253,6 +259,10 @@ function createHandler(getRoot, state, hasConfiguredRoot) {
       state.debug.lastSince = since
       state.debug.lastPollAt = new Date().toISOString()
       return json(state.command.rev > since ? state.command : null)
+    }
+
+    if (pathname === BASE + '/version') {
+      return json({ viewer: VIEWER_VERSION })
     }
 
     if (pathname === BASE + '/debug') {

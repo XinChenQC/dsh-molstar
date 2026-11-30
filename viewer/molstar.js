@@ -48,6 +48,18 @@ function loadBuild() {
   return loading
 }
 
+/** Parse `#rrggbb`, `rrggbb` or a number into the 0xRRGGBB Mol* expects. */
+function toColorNumber(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  const text = String(value || '').trim().replace(/^#/, '')
+  if (/^[0-9a-fA-F]{6}$/.test(text)) return Number.parseInt(text, 16)
+  if (/^[0-9a-fA-F]{3}$/.test(text)) {
+    const [r, g, b] = text.split('')
+    return Number.parseInt(`${r}${r}${g}${g}${b}${b}`, 16)
+  }
+  return 0xffffff
+}
+
 /** Map this plugin's format labels onto the ones Mol* expects. */
 function molstarFormat(format) {
   const value = String(format || 'pdb').toLowerCase()
@@ -186,8 +198,14 @@ export async function createViewer(container, options = {}) {
       if (value.colorTheme) {
         try {
           if (viewer && typeof viewer.setColorTheme === 'function') {
-            await viewer.setColorTheme(value.colorTheme, value.color ? { uniformColor: value.color } : undefined)
+            await viewer.setColorTheme(value.colorTheme, value.color ? { uniformColor: toColorNumber(value.color) } : undefined)
           }
+        } catch { /* optional */ }
+      }
+      if (value.outline !== undefined) {
+        try {
+          const scale = value.outline === 'none' || value.outline === '0' ? 0 : Number(value.outline) || 1
+          if (viewer.plugin && viewer.plugin.canvas3d) viewer.plugin.canvas3d.setProps({ outline: { scale } })
         } catch { /* optional */ }
       }
       if (value.spin !== undefined) {

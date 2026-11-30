@@ -278,9 +278,16 @@ window.__ModuleLoader__.load({
 
     /** Load the viewer module once per page; a failed load is retried on demand. */
     let viewerModule = null
-    function loadViewerModule() {
+    async function loadViewerModule() {
       if (viewerModule === null) {
-        const url = new URL(VIEWER_PATH + VIEWER_QUERY, window.location.origin).href
+        let version = VIEWER_QUERY
+        try {
+          const info = await fetchJson('/molstar/version')
+          if (info && typeof info.viewer === 'string') version = `?v=${info.viewer}`
+        } catch {
+          /* keep the built-in query */
+        }
+        const url = new URL(VIEWER_PATH + version, window.location.origin).href
         viewerModule = import(url).catch((cause) => {
           viewerModule = null
           throw cause
