@@ -1,0 +1,8 @@
+# Insert the Host half. The Client half loads through package.json `dsh.client`.
+- insert:
+    - id: molstar
+      name: 'dsh-molstar'
+      config:
+        # Absolute directory that relative structure paths resolve against.
+        # null means the Host process working directory.
+        root: null

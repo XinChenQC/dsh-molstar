@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>dsh-molstar viewer harness</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; font: 13px/1.5 ui-sans-serif, system-ui, sans-serif; }
+    main { display: grid; grid-template-columns: 320px 1fr; height: 100vh; }
+    aside { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-right: 1px solid #8884; }
+    textarea { flex: 1; min-height: 120px; font: 12px/1.4 ui-monospace, monospace; }
+    #host { min-height: 0; }
+    #status { color: #888; }
+  </style>
+</head>
+<body>
+  <main>
+    <aside>
+      <strong>Standalone viewer harness</strong>
+      <span id="status">Paste a PDB file, then load.</span>
+      <textarea id="pdb" spellcheck="false" placeholder="ATOM      1  N   MET A   1 ..."></textarea>
+      <button id="load" type="button">Load</button>
+      <span id="selection">No selection</span>
+    </aside>
+    <div id="host"></div>
+  </main>
+  <script type="module">
+    import { createViewer } from './molstar.js'
+    const status = document.getElementById('status')
+    const selectionEl = document.getElementById('selection')
+    const viewer = await createViewer(document.getElementById('host'), {
+      onSelection(selection) {
+        selectionEl.textContent = selection === null ? 'No selection' : `${selection.resName} ${selection.chain}:${selection.resSeq} ${selection.atom}`
+      },
+    })
+    document.getElementById('load').addEventListener('click', async () => {
+      try {
+        const info = await viewer.loadStructure({ text: document.getElementById('pdb').value, format: 'pdb' })
+        status.textContent = `Loaded ${info.atomCount} atoms, ${info.residueCount} residues`
+      } catch (error) {
+        status.textContent = String(error.message ?? error)
+      }
+    })
+    fetch('https://files.rcsb.org/download/1UBQ.pdb')
+      .then((response) => (response.ok ? response.text() : Promise.reject(new Error(String(response.status)))))
+      .then(async (text) => {
+        document.getElementById('pdb').value = text
+        const info = await viewer.loadStructure({ text, format: 'pdb' })
+        status.textContent = `Loaded 1UBQ: ${info.atomCount} atoms, ${info.residueCount} residues`
+      })
+      .catch(() => { status.textContent = 'Paste a PDB file, then load.' })
+  </script>
+</body>
+</html>

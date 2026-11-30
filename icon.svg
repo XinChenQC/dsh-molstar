@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Molecular structure viewer">
+  <defs>
+    <linearGradient id="msRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3d7bbf"/>
+      <stop offset="1" stop-color="#1f4e7d"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0f1a26"/>
+  <g fill="none" stroke="url(#msRing)" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M32 13.5 49.5 23.7v20.6L32 54.5 14.5 44.3V23.7Z"/>
+    <path d="M32 13.5 32 34M49.5 23.7 32 34M49.5 44.3 32 34M14.5 44.3 32 34M14.5 23.7 32 34" stroke-opacity="0.55" stroke-width="1.5"/>
+  </g>
+  <g fill="#e7eef7">
+    <circle cx="32" cy="13.5" r="3.1"/>
+    <circle cx="49.5" cy="23.7" r="2.6"/>
+    <circle cx="49.5" cy="44.3" r="2.6"/>
+    <circle cx="32" cy="54.5" r="3.1"/>
+    <circle cx="14.5" cy="44.3" r="2.6"/>
+    <circle cx="14.5" cy="23.7" r="2.6"/>
+  </g>
+  <circle cx="32" cy="34" r="4.2" fill="#7fc4ff"/>
+</svg>

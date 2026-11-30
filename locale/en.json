@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Molecular structure viewer",
+    "description": "Opens structures in a 3D panel inside the composer tool row, lists structure files from the workspace, and inserts the picked residue as a reference in the draft.",
+    "detail": "docs/DETAIL.md"
+  }
+}
