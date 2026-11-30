@@ -399,31 +399,6 @@ window.__ModuleLoader__.load({
         { className: 'ms-root' },
         h(
           'div',
-          { className: 'ms-bar' },
-          h(
-            'span',
-            { className: 'ms-file-label', title: pathInput || directory || '' },
-            pathInput ? relativeTo(directory, pathInput) : t('dialog.empty'),
-          ),
-          h(
-            'button',
-            { type: 'button', className: 'ms-button', onClick: () => fileInputRef.current?.click(), disabled: busy },
-            t('dialog.open'),
-          ),
-          h('input', {
-            ref: fileInputRef,
-            type: 'file',
-            accept: '.pdb,.ent,.cif,.mmcif,.mcif,.sdf,.mol,.mol2,.xyz,.pdbqt',
-            style: { display: 'none' },
-            onChange: (event) => {
-              const file = event.target.files && event.target.files[0]
-              event.target.value = ''
-              if (file) openLocalFile(file)
-            },
-          }),
-        ),
-        h(
-          'div',
           { className: 'ms-body' },
           h('div', { className: 'ms-host', ref: hostRef }),
           busy || status === 'error'
@@ -433,29 +408,8 @@ window.__ModuleLoader__.load({
                 status === 'error' ? null : h('div', { className: 'ms-spinner', 'aria-hidden': 'true' }),
                 h('span', { className: 'ms-status-title' }, statusTitle),
                 status === 'error' ? h('span', { className: 'ms-status-detail' }, h('code', null, failure)) : null,
-                status === 'error'
-                  ? h('button', { type: 'button', className: 'ms-button', onClick: () => openPath(pathInput) }, t('dialog.retry'))
-                  : null,
               )
             : null,
-        ),
-        h(
-          'div',
-          { className: 'ms-footer' },
-          h(
-            'div',
-            { className: 'ms-readout' },
-            h('span', { className: 'ms-readout-label' }, t('dialog.selection')),
-            h('code', { className: selectionText === '' ? 'ms-selection ms-selection-empty' : 'ms-selection' }, selectionText === '' ? t('dialog.noSelection') : selectionText),
-          ),
-          h('span', { className: 'ms-note' }, `${BUILD_TAG} · ${meta && meta.count !== undefined ? meta.count : 0} structure(s)`),
-          note === '' ? null : h('span', { className: 'ms-note', role: 'status' }, note),
-          h(
-            'div',
-            { className: 'ms-actions' },
-            h('button', { type: 'button', className: 'ms-button ms-button-primary', onClick: insert, disabled: selection === null }, t('dialog.insert')),
-            compact ? null : h('button', { type: 'button', className: 'ms-button', onClick: closeViewer }, t('dialog.close')),
-          ),
         ),
       )
     }
