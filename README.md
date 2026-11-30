@@ -5,14 +5,17 @@ of a folder, and turns a click on an atom into a reference line in the draft.
 
 ## What it does
 
-- A small molecule button in the composer tool row opens the viewer dialog.
-- The dialog reads `.pdb`, `.cif`/`.mmcif`, `.sdf`/`.mol`/`.mol2`, `.xyz` and
+- A small molecule button in the composer tool row opens the viewer as a **right
+  Sidebar page**, so it docks, splits and stays open like the other Sidebar
+  pages. Profiles without the Sidebar fall back to an overlay dialog.
+- The Sidebar's start page lists it as its own entry, next to the other tools.
+- The page reads `.pdb`, `.cif`/`.mmcif`, `.sdf`/`.mol`/`.mol2`, `.xyz` and
   `.pdbqt` files through this bundle's Host route. Files never leave the machine.
 - **List folder** lists structure files in the configured root (or a typed
   directory) and offers them as chips.
 - Clicking an atom shows its residue; **Insert reference** writes
   `<file> <chain>:<resSeq> <resName>` at the composer caret.
-- The Host remembers the last opened structure, so reopening the dialog restores
+- The Host remembers the last opened structure, so reopening the page restores
   it and the current agent turn can refer to the same file.
 
 ## Limitations of this version
