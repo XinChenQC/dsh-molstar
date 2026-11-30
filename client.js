@@ -32,8 +32,8 @@ window.__ModuleLoader__.load({
     const DICTIONARIES = {
       en: {
         'trigger.title': 'View a molecular structure',
-        'panel.title': 'Molecular structure',
-        'guide.description': 'Inspect a structure and pick a residue',
+        'panel.title': 'Biomolecule View',
+        'guide.description': 'Molstar',
         'dialog.path': 'Structure file',
         'dialog.pathPlaceholder': 'Path to a .pdb, .cif or .sdf file',
         'dialog.open': 'Open',
@@ -52,8 +52,8 @@ window.__ModuleLoader__.load({
       },
       zh: {
         'trigger.title': '查看分子结构',
-        'panel.title': '分子结构',
-        'guide.description': '查看结构，选中残基',
+        'panel.title': '生物大分子查看',
+        'guide.description': 'Molstar',
         'dialog.path': '结构文件',
         'dialog.pathPlaceholder': '.pdb、.cif 或 .sdf 文件路径',
         'dialog.open': '打开',
@@ -75,20 +75,10 @@ window.__ModuleLoader__.load({
     let t = (key) => key
     let request = null
     let sequence = 0
-    let triggerEl = null
     const listeners = new Set()
-    /** Sidebar navigation service, when this profile has one. */
-    let sidebarRight = null
 
     function publish() {
       for (const listener of listeners) listener()
-    }
-
-    function openViewer(next) {
-      if (request !== null) return
-      sequence += 1
-      request = { ...next, seq: sequence }
-      publish()
     }
 
     function closeViewer() {
@@ -132,18 +122,6 @@ window.__ModuleLoader__.load({
         /* reported below */
       }
       return { ok: false }
-    }
-
-    function useViewerRequest() {
-      const [, rerender] = useState(0)
-      useEffect(() => {
-        const listener = () => rerender((n) => n + 1)
-        listeners.add(listener)
-        return () => {
-          listeners.delete(listener)
-        }
-      }, [])
-      return request
     }
 
     const STYLES = `
@@ -191,13 +169,21 @@ window.__ModuleLoader__.load({
       return h('style', { 'data-dsh-plugin': 'molstar', dangerouslySetInnerHTML: { __html: STYLES } })
     }
 
-    function StructureGlyph(props) {
+    /** An alpha-helix spring: the card glyph for the biomolecule viewer. */
+    function HelixGlyph(props) {
       const extra = props && typeof props === 'object' ? props : {}
       return h(
         'svg',
         Object.assign({ viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': 'true', focusable: 'false' }, extra),
-        h('g', { fill: 'none', stroke: 'currentColor', strokeWidth: 1.2, strokeLinecap: 'round' }, h('path', { d: 'M4 11.6 7.2 5.2 12.4 7.8 9.6 12.4Z' })),
-        h('g', { fill: 'currentColor' }, h('circle', { cx: 4, cy: 11.6, r: 1.5 }), h('circle', { cx: 7.2, cy: 5.2, r: 1.5 }), h('circle', { cx: 12.4, cy: 7.8, r: 1.5 }), h('circle', { cx: 9.6, cy: 12.4, r: 1.2 })),
+        h(
+          'g',
+          { fill: 'none', stroke: 'currentColor', strokeWidth: 1.3, strokeLinecap: 'round', strokeLinejoin: 'round' },
+          h('ellipse', { cx: 8, cy: 3.6, rx: 4.4, ry: 1.75 }),
+          h('ellipse', { cx: 8, cy: 8, rx: 4.4, ry: 1.75 }),
+          h('ellipse', { cx: 8, cy: 12.4, rx: 4.4, ry: 1.75 }),
+          h('path', { d: 'M3.6 3.6V12.4' }),
+          h('path', { d: 'M12.4 3.6V12.4' }),
+        ),
       )
     }
 
@@ -410,78 +396,6 @@ window.__ModuleLoader__.load({
       return h(React.Fragment, null, h(Styles, null), h(ViewerContent, { compact: true }))
     }
 
-    function TriggerButton(props) {
-      useViewerRequest()
-      const actions = props ? props.inputActions : undefined
-      const label = t('trigger.title')
-      const onClick = () => {
-        const span = captureSpan(actions)
-        if (sidebarRight && typeof sidebarRight.openTab === 'function') {
-          try {
-            sidebarRight.openTab(TAB_KIND)
-            return
-          } catch {
-            /* fall back to the overlay dialog */
-          }
-        }
-        openViewer({ actions, span })
-      }
-      return h(
-        React.Fragment,
-        null,
-        h(Styles, null),
-        h(
-          'button',
-          {
-            type: 'button',
-            className: 'ms-trigger',
-            title: label,
-            'aria-label': label,
-            'aria-haspopup': 'dialog',
-            ref: (node) => {
-              triggerEl = node
-            },
-            onMouseDown: (event) => event.preventDefault(),
-            onClick,
-          },
-          h(StructureGlyph, { width: 20, height: 20 }),
-        ),
-      )
-    }
-
-    function ViewerDialog() {
-      const active = useViewerRequest()
-      const panelRef = useRef(null)
-      if (!active) return null
-      return h(
-        React.Fragment,
-        null,
-        h(Styles, null),
-        h(
-          'div',
-          { className: 'ms-backdrop' },
-          h(
-            'div',
-            {
-              className: 'ms-panel',
-              ref: panelRef,
-              role: 'dialog',
-              'aria-modal': 'true',
-              'aria-label': t('panel.title'),
-              tabIndex: -1,
-              onKeyDown: (event) => {
-                if (event.key === 'Escape') {
-                  event.stopPropagation()
-                  closeViewer()
-                }
-              },
-            },
-            h(ViewerContent, { actions: active.actions, span: active.span }),
-          ),
-        ),
-      )
-    }
-
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
@@ -490,7 +404,6 @@ window.__ModuleLoader__.load({
         ctx.effect(() => ctx.locale.subscribe(() => publish()), 'molstar: active locale')
 
         const tabs = ctx.get('sidebarRightTabs')
-        sidebarRight = ctx.get('sidebarRight') ?? null
         if (tabs) {
           ctx.effect(() => {
             try {
@@ -504,7 +417,7 @@ window.__ModuleLoader__.load({
                     order: 50,
                     title: () => t('panel.title'),
                     description: () => t('guide.description'),
-                    icon: StructureGlyph,
+                    icon: HelixGlyph,
                   },
                 ],
               })
@@ -519,12 +432,6 @@ window.__ModuleLoader__.load({
           )
         }
 
-        ctx.slots.inject('conversation.input.right', () =>
-          ctx.slots.register({ name: 'conversation.input.right', id: 'molstar.trigger', order: 88 }, TriggerButton),
-        )
-        ctx.slots.inject('shell.overlay', () =>
-          ctx.slots.register({ name: 'shell.overlay', id: 'molstar.viewer' }, ViewerDialog),
-        )
       },
     }
   },

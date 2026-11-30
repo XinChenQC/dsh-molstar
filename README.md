@@ -5,10 +5,9 @@ of a folder, and turns a click on an atom into a reference line in the draft.
 
 ## What it does
 
-- A small molecule button in the composer tool row opens the viewer as a **right
-  Sidebar page**, so it docks, splits and stays open like the other Sidebar
-  pages. Profiles without the Sidebar fall back to an overlay dialog.
-- The Sidebar's start page lists it as its own entry, next to the other tools.
+- A **Biomolecule View** card on the right Sidebar's start page, next to
+  Workspace files / New terminal / Browser. Picking it opens the viewer as a
+  dockable Sidebar page.
 - The page reads `.pdb`, `.cif`/`.mmcif`, `.sdf`/`.mol`/`.mol2`, `.xyz` and
   `.pdbqt` files through this bundle's Host route. Files never leave the machine.
 - **List folder** lists structure files in the configured root (or a typed
