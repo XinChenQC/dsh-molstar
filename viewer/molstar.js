@@ -56,6 +56,43 @@ function molstarFormat(format) {
 }
 
 /**
+ * Set the scene background. Mol* only takes flat colours, so the gradient
+ * variants paint a CSS gradient behind a transparent canvas and fall back to a
+ * flat colour when the canvas cannot be made transparent.
+ * @param {HTMLElement} container - the panel body.
+ * @param {any} viewer - the EasyViewer instance.
+ * @param {string} value - colour, or a gradient keyword.
+ */
+function applyBackground(container, viewer, value) {
+  const name = String(value).toLowerCase()
+  const gradients = {
+    'blue-black': 'linear-gradient(180deg, #0a1a2f 0%, #000000 100%)',
+    'gradient': 'linear-gradient(180deg, #0a1a2f 0%, #000000 100%)',
+    'blue-black-gradient': 'linear-gradient(180deg, #0a1a2f 0%, #000000 100%)',
+  }
+  const gradient = gradients[name]
+  if (gradient) {
+    container.style.background = gradient
+    let transparent = false
+    try {
+      if (viewer.plugin && viewer.plugin.canvas3d) {
+        viewer.plugin.canvas3d.setProps({ transparentBackground: true })
+        transparent = true
+      }
+    } catch { /* fall back to a flat colour */ }
+    if (!transparent) {
+      try { if (typeof viewer.setBackground === 'function') viewer.setBackground('#0a1a2f') } catch { /* optional */ }
+    }
+    return
+  }
+  container.style.background = ''
+  try {
+    if (viewer.plugin && viewer.plugin.canvas3d) viewer.plugin.canvas3d.setProps({ transparentBackground: false })
+  } catch { /* optional */ }
+  try { if (typeof viewer.setBackground === 'function') viewer.setBackground(value) } catch { /* optional */ }
+}
+
+/**
  * Create one viewer bound to a container element.
  * @param {HTMLElement} container - element the viewer fills.
  * @param {{ onSelection?: (selection: object | null) => void }} [options]
@@ -129,6 +166,28 @@ export async function createViewer(container, options = {}) {
     /** Current selection, when this build supports it. */
     getSelection() {
       return viewer && typeof viewer.getSelection === 'function' ? viewer.getSelection() : null
+    },
+
+    /**
+     * Apply a small style command from the Host or the chat.
+     * @param {{ style?: string, colorTheme?: string, background?: string, spin?: boolean, reset?: boolean }} spec
+     */
+    async applyStyle(spec) {
+      const value = spec || {}
+      if (value.reset === true) {
+        try { if (viewer && typeof viewer.resetCamera === 'function') viewer.resetCamera() } catch { /* optional */ }
+      }
+      if (value.style) {
+        try { if (viewer && typeof viewer.setStyle === 'function') viewer.setStyle(value.style) } catch { /* optional */ }
+      }
+      if (value.colorTheme) {
+        try { if (viewer && typeof viewer.setColorTheme === 'function') viewer.setColorTheme(value.colorTheme) } catch { /* optional */ }
+      }
+      if (value.spin !== undefined) {
+        try { if (viewer && typeof viewer.setSpin === 'function') viewer.setSpin(value.spin === true) } catch { /* optional */ }
+      }
+      if (value.background) applyBackground(container, viewer, value.background)
+      return { ok: true, applied: Object.keys(value) }
     },
 
     /** Clear the current selection, when this build supports it. */

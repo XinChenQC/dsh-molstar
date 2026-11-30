@@ -274,6 +274,7 @@ window.__ModuleLoader__.load({
       const [pathInput, setPathInput] = useState('')
       const [directory, setDirectory] = useState('')
       const fileInputRef = useRef(null)
+      const commandTimer = useRef(null)
       const [files, setFiles] = useState([])
       const [filesNote, setFilesNote] = useState('')
       const [selection, setSelection] = useState(null)
@@ -306,6 +307,7 @@ window.__ModuleLoader__.load({
               setPathInput(current.path)
               await openPath(current.path, viewer)
             }
+            if (!disposed) startCommandPolling()
           })
           .catch((cause) => {
             if (disposed) return
@@ -314,11 +316,74 @@ window.__ModuleLoader__.load({
           })
         return () => {
           disposed = true
+          if (commandTimer.current !== null) window.clearInterval(commandTimer.current)
           if (viewerRef.current) viewerRef.current.dispose()
           viewerRef.current = null
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
       }, [])
+
+      /** Handle one command pushed by the Host (chat → panel). */
+      async function runCommand(command) {
+        const viewer = viewerRef.current
+        if (viewer === null || !command || !command.action) return
+        const payload = command.payload || {}
+        try {
+          if (command.action === 'open' || command.action === 'append') {
+            let text = typeof payload.text === 'string' ? payload.text : ''
+            let format = payload.format || 'pdb'
+            const label = payload.label || payload.path || payload.pdbId || 'structure'
+            if (text === '' && payload.pdbId) {
+              const response = await fetch(`https://files.rcsb.org/download/${String(payload.pdbId).toUpperCase()}.pdb`)
+              if (response.ok) {
+                text = await response.text()
+                format = 'pdb'
+              }
+            }
+            if (text === '' && payload.path) {
+              const response = await fetch(`${STRUCTURE_PATH}?path=${encodeURIComponent(payload.path)}`)
+              if (response.ok) {
+                text = await response.text()
+                format = response.headers.get('x-molstar-format') || 'pdb'
+              }
+            }
+            if (text !== '') {
+              setStatus('loadingStructure')
+              const info = await viewer.loadStructure({ text, format, label })
+              setMeta(info)
+              setPathInput(label)
+              setStatus('ready')
+              setSelection(null)
+            }
+            return
+          }
+          if (command.action === 'style') {
+            await viewer.applyStyle(payload)
+            return
+          }
+          if (command.action === 'clear') {
+            await viewer.loadStructure({ text: ' ', format: 'pdb', label: '' }).catch(() => {})
+          }
+        } catch (cause) {
+          setFailure(String(cause && cause.message ? cause.message : cause))
+          setStatus('error')
+        }
+      }
+
+      /** Poll the Host for chat-issued commands; a command is applied once. */
+      function startCommandPolling() {
+        let revision = 0
+        commandTimer.current = window.setInterval(async () => {
+          try {
+            const command = await fetchJson(`/molstar/command?since=${revision}`)
+            if (!command || typeof command.rev !== 'number') return
+            revision = command.rev
+            await runCommand(command)
+          } catch {
+            /* the Host may be restarting; next tick retries */
+          }
+        }, 800)
+      }
 
       async function openPath(value, viewer = viewerRef.current) {
         const trimmed = String(value || '').trim()

@@ -223,6 +223,35 @@ function createHandler(getRoot, state, hasConfiguredRoot) {
       return json({ roots: await readWorkspaceRoots() })
     }
 
+    if (pathname === BASE + '/command') {
+      // Queue a command: POST with JSON, or GET with query parameters (the
+      // route carrier answers GET only).
+      const queryAction = url.searchParams.get('action')
+      if (queryAction) {
+        const payload = { action: queryAction }
+        for (const [key, value] of url.searchParams) {
+          if (key !== 'action') payload[key] = value
+        }
+        state.command = { rev: state.command.rev + 1, action: queryAction, payload }
+        return json({ ok: true, rev: state.command.rev })
+      }
+      if (request.method === 'POST') {
+        let payload = null
+        try {
+          payload = JSON.parse(await request.text())
+        } catch {
+          return json({ ok: false, error: 'Body must be JSON' }, 400)
+        }
+        if (payload === null || typeof payload.action !== 'string') {
+          return json({ ok: false, error: 'Missing "action"' }, 400)
+        }
+        state.command = { rev: state.command.rev + 1, action: payload.action, payload }
+        return json({ ok: true, rev: state.command.rev })
+      }
+      const since = Number(url.searchParams.get('since') || '0')
+      return json(state.command.rev > since ? state.command : null)
+    }
+
     if (pathname === BASE + '/files') {
       const configured = getRoot()
       const directory = url.searchParams.get('dir')
@@ -284,7 +313,7 @@ export const inject = ['webServer']
 export function apply(ctx, config) {
   const configuredRoot = config && typeof config.root === 'string' && config.root.trim() !== '' ? config.root : null
   const getRoot = () => configuredRoot ?? process.cwd()
-  const state = { current: { path: null, format: null, updatedAt: null } }
+  const state = { current: { path: null, format: null, updatedAt: null }, command: { rev: 0, action: null, payload: null } }
 
   ctx.effect(
     () => ctx.webServer.register({ kind: 'prefix', path: BASE, resource: createHandler(getRoot, state, configuredRoot !== null) }),
