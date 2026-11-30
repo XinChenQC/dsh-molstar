@@ -305,6 +305,43 @@ window.__ModuleLoader__.load({
       return response.json()
     }
 
+    /** PDB text of the structure currently shown, used for ligand-focused camera moves. */
+    let lastStructureText = ''
+
+    /** Centroid and radius of the non-water HETATM atoms in a PDB file. */
+    function ligandFocusPoint(text) {
+      const source = String(text || '')
+      if (source === '') return null
+      let sx = 0
+      let sy = 0
+      let sz = 0
+      let count = 0
+      const points = []
+      for (const line of source.split(/\r?\n/)) {
+        if (!line.startsWith('HETATM')) continue
+        const name = line.slice(17, 20).trim().toUpperCase()
+        if (name === 'HOH' || name === 'WAT' || name === 'DOD') continue
+        const x = Number.parseFloat(line.slice(30, 38))
+        const y = Number.parseFloat(line.slice(38, 46))
+        const z = Number.parseFloat(line.slice(46, 54))
+        if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) continue
+        points.push([x, y, z])
+        sx += x
+        sy += y
+        sz += z
+        count += 1
+      }
+      if (count === 0) return null
+      const cx = sx / count
+      const cy = sy / count
+      const cz = sz / count
+      let radius = 0
+      for (const [x, y, z] of points) {
+        radius = Math.max(radius, Math.hypot(x - cx, y - cy, z - cz))
+      }
+      return { x: cx, y: cy, z: cz, radius: Math.max(6, radius * 3 + 4) }
+    }
+
     /** Parent folder of a Windows or POSIX path, or '' at a drive root. */
     function parentOf(directory) {
       const value = String(directory || '')
@@ -411,6 +448,7 @@ window.__ModuleLoader__.load({
             }
             if (text !== '') {
               setStatus('loadingStructure')
+              lastStructureText = text
               const info = await viewer.loadStructure({ text, format, label })
               setMeta(info)
               setPathInput(label)
@@ -421,6 +459,14 @@ window.__ModuleLoader__.load({
           }
           if (command.action === 'style') {
             await viewer.applyStyle(payload)
+            return
+          }
+          if (command.action === 'focus') {
+            const target = String(payload.target || 'ligand').toLowerCase()
+            if (target === 'ligand') {
+              const point = ligandFocusPoint(lastStructureText)
+              if (point !== null && typeof viewer.focusPoint === 'function') viewer.focusPoint(point)
+            }
             return
           }
           if (command.action === 'clear') {

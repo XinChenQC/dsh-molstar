@@ -175,6 +175,24 @@ export async function createViewer(container, options = {}) {
       return { label, atomCount: null, count }
     },
 
+    /** Move the camera to a point in structure coordinates. */
+    focusPoint(point) {
+      try {
+        const p = point || {}
+        const x = Number(p.x) || 0
+        const y = Number(p.y) || 0
+        const z = Number(p.z) || 0
+        const radius = Math.max(4, Number(p.radius) || 20)
+        const canvas = viewer && viewer.plugin ? viewer.plugin.canvas3d : null
+        if (canvas && canvas.camera) {
+          const target = new Float32Array([x, y, z])
+          canvas.camera.setState({ target, radius }, 400)
+          return true
+        }
+      } catch { /* fall through */ }
+      return false
+    },
+
     /** Current selection, when this build supports it. */
     getSelection() {
       return viewer && typeof viewer.getSelection === 'function' ? viewer.getSelection() : null
