@@ -271,7 +271,7 @@ window.__ModuleLoader__.load({
       const [failure, setFailure] = useState('')
       const [pathInput, setPathInput] = useState('')
       const [directory, setDirectory] = useState('')
-      const [pickerOpen, setPickerOpen] = useState(false)
+      const fileInputRef = useRef(null)
       const [files, setFiles] = useState([])
       const [filesNote, setFilesNote] = useState('')
       const [selection, setSelection] = useState(null)
@@ -339,6 +339,31 @@ window.__ModuleLoader__.load({
         }
       }
 
+      /** Open one file chosen in the native file dialog, the way Mol* does. */
+      async function openLocalFile(file) {
+        const viewer = viewerRef.current
+        if (viewer === null) return
+        setStatus('loadingStructure')
+        setFailure('')
+        try {
+          const text = await file.text()
+          const extension = (file.name.split('.').pop() || '').toLowerCase()
+          let format = 'pdb'
+          if (extension === 'cif' || extension === 'mmcif' || extension === 'mcif') format = 'cif'
+          else if (extension === 'sdf' || extension === 'mol' || extension === 'mol2') format = 'sdf'
+          else if (extension === 'xyz') format = 'xyz'
+          const info = await viewer.loadStructure({ text, format, label: file.name })
+          setMeta(info)
+          setPathInput(file.name)
+          setStatus('ready')
+          setSelection(null)
+          setNote('')
+        } catch (cause) {
+          setFailure(String(cause && cause.message ? cause.message : cause))
+          setStatus('error')
+        }
+      }
+
       async function browse(target = directory) {
         try {
           const listing = await fetchJson(target ? `${LIST_PATH}?dir=${encodeURIComponent(target)}` : LIST_PATH)
@@ -380,43 +405,21 @@ window.__ModuleLoader__.load({
           ),
           h(
             'button',
-            { type: 'button', className: 'ms-button', onClick: () => setPickerOpen((open) => !open), disabled: busy },
+            { type: 'button', className: 'ms-button', onClick: () => fileInputRef.current?.click(), disabled: busy },
             t('dialog.open'),
           ),
+          h('input', {
+            ref: fileInputRef,
+            type: 'file',
+            accept: '.pdb,.ent,.cif,.mmcif,.mcif,.sdf,.mol,.mol2,.xyz,.pdbqt',
+            style: { display: 'none' },
+            onChange: (event) => {
+              const file = event.target.files && event.target.files[0]
+              event.target.value = ''
+              if (file) openLocalFile(file)
+            },
+          }),
         ),
-        pickerOpen
-          ? h(
-              'div',
-              { className: 'ms-picker', role: 'listbox', 'aria-label': t('dialog.pickFile') },
-              parentOf(directory) === ''
-                ? null
-                : h(
-                    'button',
-                    { type: 'button', className: 'ms-picker-row', onClick: () => browse(parentOf(directory)) },
-                    `..  ${parentOf(directory)}`,
-                  ),
-              files.length === 0
-                ? h('span', { className: 'ms-picker-empty' }, filesNote || t('dialog.noFiles'))
-                : null,
-              files.map((file) =>
-                h(
-                  'button',
-                  {
-                    key: file.path,
-                    type: 'button',
-                    className: file.path === pathInput ? 'ms-picker-row ms-picker-row-current' : 'ms-picker-row',
-                    title: file.path,
-                    onClick: () => {
-                      setPickerOpen(false)
-                      setPathInput(file.path)
-                      openPath(file.path)
-                    },
-                  },
-                  relativeTo(directory, file.path),
-                ),
-              ),
-            )
-          : null,
         h(
           'div',
           { className: 'ms-body' },
