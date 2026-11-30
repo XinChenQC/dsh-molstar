@@ -1,6 +1,3 @@
 node_modules/
 .DS_Store
 *.log
-viewer/molstar.build.js
-viewer/molstar.css
-viewer/*.map

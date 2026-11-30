@@ -45,6 +45,14 @@ const CONTENT_TYPES = new Map([
   ['.glb', 'model/gltf-binary'],
   ['.data', 'application/octet-stream'],
   ['.bin', 'application/octet-stream'],
+  ['.png', 'image/png'],
+  ['.jpg', 'image/jpeg'],
+  ['.jpeg', 'image/jpeg'],
+  ['.gif', 'image/gif'],
+  ['.webp', 'image/webp'],
+  ['.woff', 'font/woff'],
+  ['.woff2', 'font/woff2'],
+  ['.ttf', 'font/ttf'],
 ])
 
 /** Structure format label for a path, or null when the extension is unsupported. */
