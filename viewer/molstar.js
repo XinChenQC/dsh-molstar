@@ -204,8 +204,17 @@ export async function createViewer(container, options = {}) {
       }
       if (value.outline !== undefined) {
         try {
-          const scale = value.outline === 'none' || value.outline === '0' ? 0 : Number(value.outline) || 1
-          if (viewer.plugin && viewer.plugin.canvas3d) viewer.plugin.canvas3d.setProps({ outline: { scale } })
+          if (viewer.plugin && viewer.plugin.canvas3d) {
+            const text = String(value.outline)
+            const off = text === 'none' || text === 'off' || text === '0'
+            viewer.plugin.canvas3d.setProps({
+              postprocessing: {
+                outline: off
+                  ? { name: 'off', params: {} }
+                  : { name: 'on', params: { scale: Number(text) || 1, color: 0x000000, threshold: 0.33, overlap: true } },
+              },
+            })
+          }
         } catch { /* optional */ }
       }
       if (value.spin !== undefined) {

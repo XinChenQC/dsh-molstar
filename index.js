@@ -27,7 +27,7 @@ const BASE = '/molstar'
  * Version stamped on the viewer module URL. Bumping it here (and remounting the
  * plugin) makes the browser fetch a fresh adapter without restarting the app.
  */
-const VIEWER_VERSION = '0.10.0'
+const VIEWER_VERSION = '0.10.1'
 
 /** Directory holding the viewer build shipped with this package. */
 const VIEWER_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'viewer')
@@ -238,7 +238,7 @@ function createHandler(getRoot, state, hasConfiguredRoot) {
         for (const [key, value] of url.searchParams) {
           if (key !== 'action') payload[key] = value
         }
-        state.command = { rev: state.command.rev + 1, action: queryAction, payload }
+        state.command = { rev: Date.now(), action: queryAction, payload }
         return json({ ok: true, rev: state.command.rev })
       }
       if (request.method === 'POST') {
@@ -251,14 +251,15 @@ function createHandler(getRoot, state, hasConfiguredRoot) {
         if (payload === null || typeof payload.action !== 'string') {
           return json({ ok: false, error: 'Missing "action"' }, 400)
         }
-        state.command = { rev: state.command.rev + 1, action: payload.action, payload }
+        state.command = { rev: Date.now(), action: payload.action, payload }
         return json({ ok: true, rev: state.command.rev })
       }
       const since = Number(url.searchParams.get('since') || '0')
       state.debug.polls += 1
       state.debug.lastSince = since
       state.debug.lastPollAt = new Date().toISOString()
-      return json(state.command.rev > since ? state.command : null)
+      const current = state.command
+      return json(current.action !== null && current.rev > since ? current : null)
     }
 
     if (pathname === BASE + '/version') {
