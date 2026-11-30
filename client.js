@@ -471,6 +471,18 @@ window.__ModuleLoader__.load({
             }
             return
           }
+          if (command.action === 'set') {
+            let spec = {}
+            try {
+              spec = typeof payload.spec === 'string' ? JSON.parse(payload.spec) : (payload.spec || payload)
+            } catch {
+              spec = {}
+            }
+            if (spec && spec.representation && !spec.chains) spec.chains = polymerChains(lastStructureText)
+            const result = await viewer.applySpec(spec)
+            report({ event: 'set', applied: String((result.applied || []).join(',')), failed: String((result.failed || []).join(',')) })
+            return
+          }
           if (command.action === 'style') {
             if (payload.representation) {
               // "Tube" in the QB menu is Mol*'s `backbone` representation.

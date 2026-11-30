@@ -188,6 +188,131 @@ export async function createViewer(container, options = {}) {
       return true
     },
 
+    /**
+     * Apply one style spec covering the viewer's left-panel controls. Every key
+     * is independent: one failing control never blocks the others.
+     * @param {object} spec
+     * @returns {Promise<{ applied: string[], failed: string[] }>}
+     */
+    async applySpec(spec) {
+      const value = spec || {}
+      const applied = []
+      const failed = []
+      const plugin = viewer && viewer.plugin ? viewer.plugin : null
+
+      const run = async (key, fn) => {
+        try {
+          await fn()
+          applied.push(key)
+        } catch {
+          failed.push(key)
+        }
+      }
+
+      // Style presets: Flat (illustrative), Matte 3D, Reflective.
+      const baseStyleMap = { flat: 'cartoon', cartoon: 'cartoon', illustrative: 'cartoon', matte: '3d', '3d': '3d', matte3d: '3d', reflective: 'reflective' }
+      if (value.baseStyle) {
+        const mode = baseStyleMap[String(value.baseStyle).toLowerCase()]
+        if (mode) await run('baseStyle', () => viewer.setBaseStyle(mode))
+      }
+      if (value.preset) await run('preset', () => viewer.setStyle(String(value.preset)))
+
+      // Colour theme (+ palette or uniform colour).
+      if (value.theme || value.colorTheme) {
+        const theme = String(value.theme || value.colorTheme)
+        const opts = {}
+        if (value.color) opts.uniformColor = toColorNumber(value.color)
+        if (value.palette) {
+          opts.chainPalette = String(value.palette)
+          opts.rainbowPalette = String(value.palette)
+        }
+        await run('theme', () => viewer.setColorTheme(theme, Object.keys(opts).length > 0 ? opts : undefined))
+      }
+
+      // Representation per chain (or every chain the client listed).
+      if (value.representation) {
+        const chains = Array.isArray(value.chains) && value.chains.length > 0 ? value.chains : []
+        if (chains.length > 0) {
+          const layers = [{ type: String(value.representation) }]
+          if (value.opacity !== undefined) layers[0].alpha = Number(value.opacity)
+          if (value.color) layers[0].color = 'uniform'
+          if (value.color) layers[0].colorOptions = { uniformColor: toColorNumber(value.color) }
+          await run('representation', () => viewer.setChainPresentations(chains.map((chain) => ({ chain, layers }))))
+        } else {
+          failed.push('representation')
+        }
+      }
+
+      // One chain on its own.
+      if (value.chain && (value.chainRepresentation || value.chainColor || value.chainVisible !== undefined)) {
+        const chain = String(value.chain)
+        if (value.chainVisible !== undefined) {
+          await run('chainVisible', () => viewer.setChainVisible(chain, value.chainVisible === true || value.chainVisible === 'true'))
+        }
+        if (value.chainRepresentation) {
+          const layer = { type: String(value.chainRepresentation) }
+          if (value.chainColor) {
+            layer.color = 'uniform'
+            layer.colorOptions = { uniformColor: toColorNumber(value.chainColor) }
+          }
+          if (value.chainOpacity !== undefined) layer.alpha = Number(value.chainOpacity)
+          await run('chainRepresentation', () => viewer.addChainPresentation({ chain, layers: [layer] }))
+        }
+      }
+
+      // Ligands.
+      if (value.ligandsVisible !== undefined) {
+        await run('ligandsVisible', () => viewer.setLigandsVisible(value.ligandsVisible === true || value.ligandsVisible === 'true'))
+      }
+      if (value.ligandRepresentation) {
+        await run('ligandRepresentation', () => viewer.addLigandLayer(String(value.ligandRepresentation)))
+      }
+
+      // Display switches.
+      if (value.water !== undefined) {
+        await run('water', () => viewer.setWaterVisible(value.water === true || value.water === 'true'))
+      }
+      if (value.hydrogens) {
+        const mode = String(value.hydrogens).toLowerCase()
+        const mapped = mode === 'all' ? 'all' : mode === 'polar' ? 'polar' : 'none'
+        await run('hydrogens', () => viewer.setHydrogens(mapped))
+      }
+      if (value.symmetry === true || value.symmetry === 'true') await run('symmetry', () => viewer.toggleSymmetry())
+      if (value.pocketsVisible !== undefined) {
+        await run('pocketsVisible', () => viewer.setPocketsVisible(value.pocketsVisible === true || value.pocketsVisible === 'true'))
+      }
+      if (value.pharmacophoreVisible !== undefined) {
+        await run('pharmacophoreVisible', () => viewer.setPharmacophoreVisible(value.pharmacophoreVisible === true || value.pharmacophoreVisible === 'true'))
+      }
+
+      // Outline / shadow / occlusion postprocessing.
+      if (value.outline !== undefined || value.shadow !== undefined || value.occlusion !== undefined) {
+        await run('postprocessing', () => {
+          if (!plugin || !plugin.canvas3d) throw new Error('no canvas')
+          const next = {}
+          if (value.outline !== undefined) {
+            const text = String(value.outline)
+            const off = text === 'none' || text === 'off' || text === 'false' || text === '0'
+            next.outline = off ? { name: 'off', params: {} } : { name: 'on', params: { scale: Number(text) || 1, color: 0x000000, threshold: 0.33, overlap: true } }
+          }
+          if (value.shadow !== undefined) {
+            next.shadow = value.shadow === true || value.shadow === 'true' ? { name: 'on', params: {} } : { name: 'off', params: {} }
+          }
+          if (value.occlusion !== undefined) {
+            next.occlusion = value.occlusion === true || value.occlusion === 'true' ? { name: 'on', params: {} } : { name: 'off', params: {} }
+          }
+          plugin.canvas3d.setProps({ postprocessing: next })
+        })
+      }
+
+      // View.
+      if (value.reset === true || value.reset === 'true') await run('reset', () => viewer.resetCamera())
+      if (value.spin !== undefined) await run('spin', () => viewer.setSpin(value.spin === true || value.spin === 'true'))
+      if (value.background !== undefined) await run('background', () => applyBackground(container, viewer, value.background))
+
+      return { applied, failed }
+    },
+
     /** Move the camera to a point in structure coordinates. */
     focusPoint(point) {
       try {
