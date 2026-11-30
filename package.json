@@ -1,6 +1,6 @@
 {
   "name": "dsh-molstar",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "private": true,
   "description": "Inspect molecular structures in a Mol*-style 3D panel and send the picked residue back to the composer",
   "license": "MIT",

@@ -43,6 +43,7 @@ window.__ModuleLoader__.load({
         'dialog.browse': 'List folder',
         'dialog.pickFile': 'Select a structure file',
         'dialog.refresh': 'Refresh',
+        'dialog.parent': 'Parent folder',
         'dialog.noFiles': 'No structure files found',
         'dialog.loading': 'Loading the viewer…',
         'dialog.loadingStructure': 'Reading the structure…',
@@ -66,6 +67,7 @@ window.__ModuleLoader__.load({
         'dialog.browse': '列出目录',
         'dialog.pickFile': '选择结构文件',
         'dialog.refresh': '刷新',
+        'dialog.parent': '上级目录',
         'dialog.noFiles': '没有找到结构文件',
         'dialog.loading': '正在加载查看器…',
         'dialog.loadingStructure': '正在读取结构…',
@@ -232,6 +234,15 @@ window.__ModuleLoader__.load({
       return response.json()
     }
 
+    /** Parent folder of a Windows or POSIX path, or '' at a drive root. */
+    function parentOf(directory) {
+      const value = String(directory || '')
+      const index = Math.max(value.lastIndexOf('\\'), value.lastIndexOf('/'))
+      if (index <= 0) return ''
+      const parent = value.slice(0, index)
+      return /^[A-Za-z]:$/.test(parent) ? `${parent}\\` : parent
+    }
+
     /** Path relative to the listed directory, for the dropdown labels. */
     function relativeTo(directory, file) {
       const dir = String(directory || '')
@@ -323,10 +334,11 @@ window.__ModuleLoader__.load({
         }
       }
 
-      async function browse() {
+      async function browse(target = directory) {
         try {
-          const listing = await fetchJson(directory ? `${LIST_PATH}?dir=${encodeURIComponent(directory)}` : LIST_PATH)
-          setDirectory(listing.directory || directory)
+          const listing = await fetchJson(target ? `${LIST_PATH}?dir=${encodeURIComponent(target)}` : LIST_PATH)
+          setDirectory(listing.directory || target)
+          setPathInput('')
           setFiles(Array.isArray(listing.files) ? listing.files : [])
           setFilesNote(listing.error ? String(listing.error) : '')
         } catch (cause) {
@@ -365,11 +377,17 @@ window.__ModuleLoader__.load({
               title: directory || '',
               onChange: (event) => {
                 const next = event.target.value
+                if (next === '__parent__') {
+                  const parent = parentOf(directory)
+                  if (parent !== '') browse(parent)
+                  return
+                }
                 setPathInput(next)
                 if (next !== '') openPath(next)
               },
             },
-            h('option', { value: '' }, files.length > 0 ? `${t('dialog.pickFile')} (${files.length})` : t('dialog.noFiles')),
+            h('option', { value: '' }, `${t('dialog.pickFile')} · ${directory || ''} (${files.length})`),
+            parentOf(directory) === '' ? null : h('option', { value: '__parent__' }, `..  ${t('dialog.parent')}`),
             files.map((file) => h('option', { key: file.path, value: file.path }, relativeTo(directory, file.path))),
           ),
           h('button', { type: 'button', className: 'ms-button', onClick: browse, disabled: busy }, t('dialog.refresh')),
