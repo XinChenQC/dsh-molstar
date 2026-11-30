@@ -101,7 +101,7 @@ function applyBackground(container, viewer, value) {
   try {
     if (viewer.plugin && viewer.plugin.canvas3d) viewer.plugin.canvas3d.setProps({ transparentBackground: false })
   } catch { /* optional */ }
-  try { if (typeof viewer.setBackground === 'function') viewer.setBackground(value) } catch { /* optional */ }
+  try { if (typeof viewer.setBackground === 'function') viewer.setBackground(toColorNumber(value)) } catch { /* optional */ }
 }
 
 /**
