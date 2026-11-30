@@ -76,6 +76,8 @@ export async function createViewer(container, options = {}) {
    */
   async function mount() {
     generation += 1
+    // Drop every node the previous instance (or a duplicated mount) left behind.
+    while (container.firstChild) container.removeChild(container.firstChild)
     host = document.createElement('div')
     host.id = `qb-molstar-${generation}-${Math.random().toString(36).slice(2)}`
     host.style.cssText = 'position:absolute;inset:0;display:flex;overflow:hidden;min-width:0;min-height:0'
@@ -114,7 +116,14 @@ export async function createViewer(container, options = {}) {
       unmount()
       await mount()
       await viewer.loadInputs({ structures: [{ data: text, format, label }] })
-      return { label, atomCount: null, count: 1 }
+      let count = 1
+      try {
+        const current = viewer.plugin && viewer.plugin.managers && viewer.plugin.managers.structure
+          ? viewer.plugin.managers.structure.hierarchy.current
+          : null
+        if (current && Array.isArray(current.structures)) count = current.structures.length
+      } catch { /* keep the assumed count */ }
+      return { label, atomCount: null, count }
     },
 
     /** Current selection, when this build supports it. */

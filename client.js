@@ -32,7 +32,7 @@ window.__ModuleLoader__.load({
     const STRUCTURE_PATH = '/molstar/structure'
     const ROOTS_PATH = '/molstar/roots'
     /** Shown in the footer so the running build is identifiable. */
-    const BUILD_TAG = 'v0.7.2'
+    const BUILD_TAG = 'v0.7.3'
 
     const DICTIONARIES = {
       en: {
@@ -448,7 +448,7 @@ window.__ModuleLoader__.load({
             h('span', { className: 'ms-readout-label' }, t('dialog.selection')),
             h('code', { className: selectionText === '' ? 'ms-selection ms-selection-empty' : 'ms-selection' }, selectionText === '' ? t('dialog.noSelection') : selectionText),
           ),
-          h('span', { className: 'ms-note' }, BUILD_TAG),
+          h('span', { className: 'ms-note' }, `${BUILD_TAG} · ${meta && meta.count !== undefined ? meta.count : 0} structure(s)`),
           note === '' ? null : h('span', { className: 'ms-note', role: 'status' }, note),
           h(
             'div',
