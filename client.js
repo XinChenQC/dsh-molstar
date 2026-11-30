@@ -387,10 +387,10 @@ window.__ModuleLoader__.load({
               },
             },
             h('option', { value: '' }, `${t('dialog.pickFile')} · ${directory || ''} (${files.length})`),
-            parentOf(directory) === '' ? null : h('option', { value: '__parent__' }, `..  ${t('dialog.parent')}`),
+            parentOf(directory) === '' ? null : h('option', { value: '__parent__' }, `..  ${parentOf(directory)}`),
             files.map((file) => h('option', { key: file.path, value: file.path }, relativeTo(directory, file.path))),
           ),
-          h('button', { type: 'button', className: 'ms-button', onClick: browse, disabled: busy }, t('dialog.refresh')),
+          h('button', { type: 'button', className: 'ms-button', onClick: () => browse(), disabled: busy }, t('dialog.refresh')),
           filesNote ? h('span', { className: 'ms-note' }, filesNote) : null,
         ),
         h(
