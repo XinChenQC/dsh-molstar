@@ -68,6 +68,8 @@ export async function createViewer(container, options = {}) {
   container.appendChild(host)
 
   const viewer = await lib.EasyViewer.create(id)
+  /** Structures loaded in this viewer, in insertion order; Open appends to it. */
+  const structures = []
   const onSelection = typeof options.onSelection === 'function' ? options.onSelection : () => {}
   let releaseSelection = () => {}
   if (typeof viewer.onSelectionChange === 'function') {
@@ -79,13 +81,22 @@ export async function createViewer(container, options = {}) {
     /**
      * Load one structure.
      * @param {{ text: string, format?: string, label?: string }} input
+     * @param {{ append?: boolean }} [options] - append keeps what is already shown.
      */
-    async loadStructure(input) {
+    async loadStructure(input, options = {}) {
       const text = String((input && input.text) || '')
       const format = molstarFormat(input && input.format)
       const label = (input && input.label) || 'structure'
-      await viewer.loadInputs({ structures: [{ data: text, format, label }] })
-      return { label, atomCount: null }
+      const entry = { data: text, format, label }
+      if (options.append === true && structures.length > 0) structures.push(entry)
+      else structures.splice(0, structures.length, entry)
+      await viewer.loadInputs({ structures: structures.slice() })
+      return { label, atomCount: null, count: structures.length }
+    },
+
+    /** How many structures this viewer holds. */
+    structureCount() {
+      return structures.length
     },
 
     /** Current selection, when this build supports it. */
