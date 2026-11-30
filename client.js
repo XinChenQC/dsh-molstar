@@ -27,7 +27,7 @@ window.__ModuleLoader__.load({
     const TAB_KIND = 'molstar'
     const VIEWER_PATH = '/molstar/viewer/molstar.js'
     /** Bumped with the vendored build so a cached viewer module can never win. */
-    const VIEWER_QUERY = '?v=0.6.1'
+    const VIEWER_QUERY = '?v=0.9.4'
     const LIST_PATH = '/molstar/files'
     const STRUCTURE_PATH = '/molstar/structure'
     const ROOTS_PATH = '/molstar/roots'

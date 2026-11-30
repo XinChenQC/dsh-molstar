@@ -180,8 +180,15 @@ export async function createViewer(container, options = {}) {
       if (value.style) {
         try { if (viewer && typeof viewer.setStyle === 'function') viewer.setStyle(value.style) } catch { /* optional */ }
       }
+      if (value.baseStyle) {
+        try { if (viewer && typeof viewer.setBaseStyle === 'function') await viewer.setBaseStyle(value.baseStyle) } catch { /* optional */ }
+      }
       if (value.colorTheme) {
-        try { if (viewer && typeof viewer.setColorTheme === 'function') viewer.setColorTheme(value.colorTheme) } catch { /* optional */ }
+        try {
+          if (viewer && typeof viewer.setColorTheme === 'function') {
+            await viewer.setColorTheme(value.colorTheme, value.color ? { uniformColor: value.color } : undefined)
+          }
+        } catch { /* optional */ }
       }
       if (value.spin !== undefined) {
         try { if (viewer && typeof viewer.setSpin === 'function') viewer.setSpin(value.spin === true) } catch { /* optional */ }
