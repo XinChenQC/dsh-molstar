@@ -8,8 +8,10 @@
  *   await viewer.loadStructure({ text, format, label })
  *   viewer.getSelection() / viewer.clearSelection() / viewer.dispose()
  *
- * The easy-viewer's own UI (the left style/chain/ligand panel) is part of that
- * build, so it appears inside `container` exactly as it does in the app.
+ * `loadStructure` replaces what is shown: Mol*'s `loadInputs` only ever adds to
+ * the scene, so a replacing load disposes the EasyViewer instance and creates a
+ * fresh one in the same container. That is the only reliable way to drop every
+ * state node the previous structure left behind.
  */
 
 const BUILD_URL = new URL('./molstar.build.js', import.meta.url).href
@@ -54,24 +56,6 @@ function molstarFormat(format) {
 }
 
 /**
- * Empty the scene. `loadInputs` adds to whatever the plugin already shows, so a
- * replace has to clear the plugin state first.
- * @param {any} viewer - the EasyViewer instance.
- */
-function clearScene(viewer) {
-  try {
-    if (viewer.plugin && typeof viewer.plugin.clear === 'function') {
-      viewer.plugin.clear()
-      return
-    }
-  } catch { /* fall through */ }
-  try {
-    const hierarchy = viewer.plugin && viewer.plugin.managers && viewer.plugin.managers.structure && viewer.plugin.managers.structure.hierarchy
-    if (hierarchy && typeof hierarchy.clear === 'function') hierarchy.clear()
-  } catch { /* nothing else to try */ }
-}
-
-/**
  * Create one viewer bound to a container element.
  * @param {HTMLElement} container - element the viewer fills.
  * @param {{ onSelection?: (selection: object | null) => void }} [options]
@@ -79,68 +63,78 @@ function clearScene(viewer) {
  */
 export async function createViewer(container, options = {}) {
   const lib = await loadBuild()
-  const id = `qb-molstar-${Math.random().toString(36).slice(2)}`
-  const host = document.createElement('div')
-  host.id = id
-  host.style.cssText = 'position:absolute;inset:0;display:flex;overflow:hidden;min-width:0;min-height:0'
-  container.appendChild(host)
-
-  const viewer = await lib.EasyViewer.create(id)
-  /** Structures loaded in this viewer, in insertion order; Open appends to it. */
-  const structures = []
   const onSelection = typeof options.onSelection === 'function' ? options.onSelection : () => {}
+
+  let generation = 0
+  let viewer = null
   let releaseSelection = () => {}
-  if (typeof viewer.onSelectionChange === 'function') {
-    const dispose = viewer.onSelectionChange(onSelection)
-    if (typeof dispose === 'function') releaseSelection = dispose
+  let host = null
+
+  /**
+   * Mount a fresh EasyViewer in a fresh child element.
+   * @returns {Promise<void>}
+   */
+  async function mount() {
+    generation += 1
+    host = document.createElement('div')
+    host.id = `qb-molstar-${generation}-${Math.random().toString(36).slice(2)}`
+    host.style.cssText = 'position:absolute;inset:0;display:flex;overflow:hidden;min-width:0;min-height:0'
+    container.appendChild(host)
+    viewer = await lib.EasyViewer.create(host.id)
+    releaseSelection = () => {}
+    if (typeof viewer.onSelectionChange === 'function') {
+      const dispose = viewer.onSelectionChange(onSelection)
+      if (typeof dispose === 'function') releaseSelection = dispose
+    }
   }
+
+  /** Drop the current instance and everything the plugin put in the DOM. */
+  function unmount() {
+    try { releaseSelection() } catch { /* nothing to release */ }
+    releaseSelection = () => {}
+    try { if (viewer && typeof viewer.dispose === 'function') viewer.dispose() } catch { /* already gone */ }
+    viewer = null
+    if (host !== null) {
+      host.remove()
+      host = null
+    }
+  }
+
+  await mount()
 
   return {
     /**
-     * Load one structure.
+     * Show exactly one structure, replacing whatever was shown before.
      * @param {{ text: string, format?: string, label?: string }} input
-     * @param {{ append?: boolean }} [options] - append keeps what is already shown.
      */
-    async loadStructure(input, options = {}) {
+    async loadStructure(input) {
       const text = String((input && input.text) || '')
       const format = molstarFormat(input && input.format)
       const label = (input && input.label) || 'structure'
-      const entry = { data: text, format, label }
-      if (options.append === true && structures.length > 0) {
-        structures.push(entry)
-      } else {
-        structures.splice(0, structures.length, entry)
-        clearScene(viewer)
-      }
-      await viewer.loadInputs({ structures: structures.slice() })
-      return { label, atomCount: null, count: structures.length }
-    },
-
-    /** How many structures this viewer holds. */
-    structureCount() {
-      return structures.length
+      unmount()
+      await mount()
+      await viewer.loadInputs({ structures: [{ data: text, format, label }] })
+      return { label, atomCount: null, count: 1 }
     },
 
     /** Current selection, when this build supports it. */
     getSelection() {
-      return typeof viewer.getSelection === 'function' ? viewer.getSelection() : null
+      return viewer && typeof viewer.getSelection === 'function' ? viewer.getSelection() : null
     },
 
     /** Clear the current selection, when this build supports it. */
     clearSelection() {
-      if (typeof viewer.clearSelection === 'function') viewer.clearSelection()
+      if (viewer && typeof viewer.clearSelection === 'function') viewer.clearSelection()
     },
 
     /** PNG data URL, when this build supports screenshots. */
     screenshot() {
-      return typeof viewer.screenshot === 'function' ? viewer.screenshot() : ''
+      return viewer && typeof viewer.screenshot === 'function' ? viewer.screenshot() : ''
     },
 
     /** Release the viewer and its element. */
     dispose() {
-      try { releaseSelection() } catch { /* nothing to release */ }
-      try { if (typeof viewer.dispose === 'function') viewer.dispose() } catch { /* already gone */ }
-      host.remove()
+      unmount()
     },
   }
 }
