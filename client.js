@@ -41,6 +41,9 @@ window.__ModuleLoader__.load({
         'dialog.pathPlaceholder': 'Path to a .pdb, .cif or .sdf file',
         'dialog.open': 'Open',
         'dialog.browse': 'List folder',
+        'dialog.pickFile': 'Select a structure file',
+        'dialog.refresh': 'Refresh',
+        'dialog.noFiles': 'No structure files found',
         'dialog.loading': 'Loading the viewer…',
         'dialog.loadingStructure': 'Reading the structure…',
         'dialog.error': 'Could not open the structure.',
@@ -61,6 +64,9 @@ window.__ModuleLoader__.load({
         'dialog.pathPlaceholder': '.pdb、.cif 或 .sdf 文件路径',
         'dialog.open': '打开',
         'dialog.browse': '列出目录',
+        'dialog.pickFile': '选择结构文件',
+        'dialog.refresh': '刷新',
+        'dialog.noFiles': '没有找到结构文件',
         'dialog.loading': '正在加载查看器…',
         'dialog.loadingStructure': '正在读取结构…',
         'dialog.error': '无法打开该结构。',
@@ -138,6 +144,8 @@ window.__ModuleLoader__.load({
 .ms-bar-label{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dsw-alias-label-secondary);flex:none}
 .ms-input{flex:1;min-width:140px;height:30px;padding:0 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
 .ms-input:focus{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:-1px}
+.ms-select{flex:1;min-width:160px;height:30px;padding:0 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.ms-select:focus{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:-1px}
 .ms-files{display:flex;gap:6px;flex-wrap:wrap;max-height:74px;overflow:auto;padding:8px 12px;border-bottom:1px solid var(--dsw-alias-border-l1)}
 .ms-file{height:24px;padding:0 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary);font-size:12px;cursor:pointer;white-space:nowrap}
 .ms-file:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
@@ -224,6 +232,16 @@ window.__ModuleLoader__.load({
       return response.json()
     }
 
+    /** Path relative to the listed directory, for the dropdown labels. */
+    function relativeTo(directory, file) {
+      const dir = String(directory || '')
+      const full = String(file || '')
+      if (dir !== '' && full.toLowerCase().startsWith(dir.toLowerCase())) {
+        return full.slice(dir.length).replace(/^[\\/]+/, '')
+      }
+      return full.split(/[\\/]/).pop() || full
+    }
+
     /**
      * The viewer surface shared by the Sidebar page and the overlay dialog:
      * toolbar, canvas, selection readout.
@@ -235,6 +253,7 @@ window.__ModuleLoader__.load({
       const [status, setStatus] = useState('loading')
       const [failure, setFailure] = useState('')
       const [pathInput, setPathInput] = useState('')
+      const [directory, setDirectory] = useState('')
       const [files, setFiles] = useState([])
       const [filesNote, setFilesNote] = useState('')
       const [selection, setSelection] = useState(null)
@@ -266,6 +285,7 @@ window.__ModuleLoader__.load({
             if (firstRoot) setPathInput(firstRoot.path)
             const startDir = firstRoot ? firstRoot.path : ''
             const listing = await fetchJson(startDir ? `${LIST_PATH}?dir=${encodeURIComponent(startDir)}` : LIST_PATH).catch((cause) => ({ files: [], error: String(cause.message ?? cause) }))
+            setDirectory(listing.directory || startDir)
             setFiles(Array.isArray(listing.files) ? listing.files : [])
             setFilesNote(listing.error ? String(listing.error) : '')
           })
@@ -305,7 +325,8 @@ window.__ModuleLoader__.load({
 
       async function browse() {
         try {
-          const listing = await fetchJson(pathInput.trim() ? `${LIST_PATH}?dir=${encodeURIComponent(pathInput.trim())}` : LIST_PATH)
+          const listing = await fetchJson(directory ? `${LIST_PATH}?dir=${encodeURIComponent(directory)}` : LIST_PATH)
+          setDirectory(listing.directory || directory)
           setFiles(Array.isArray(listing.files) ? listing.files : [])
           setFilesNote(listing.error ? String(listing.error) : '')
         } catch (cause) {
@@ -335,44 +356,25 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { className: 'ms-bar' },
-          compact ? null : h('span', { className: 'ms-bar-label' }, t('dialog.path')),
-          h('input', {
-            className: 'ms-input',
-            value: pathInput,
-            placeholder: t('dialog.pathPlaceholder'),
-            spellCheck: false,
-            onChange: (event) => setPathInput(event.target.value),
-            onKeyDown: (event) => {
-              if (event.key === 'Enter') openPath(pathInput)
+          h(
+            'select',
+            {
+              className: 'ms-select',
+              value: pathInput,
+              'aria-label': t('dialog.path'),
+              title: directory || '',
+              onChange: (event) => {
+                const next = event.target.value
+                setPathInput(next)
+                if (next !== '') openPath(next)
+              },
             },
-          }),
-          h('button', { type: 'button', className: 'ms-button', onClick: () => openPath(pathInput), disabled: busy }, t('dialog.open')),
-          h('button', { type: 'button', className: 'ms-button', onClick: browse, disabled: busy }, t('dialog.browse')),
+            h('option', { value: '' }, files.length > 0 ? `${t('dialog.pickFile')} (${files.length})` : t('dialog.noFiles')),
+            files.map((file) => h('option', { key: file.path, value: file.path }, relativeTo(directory, file.path))),
+          ),
+          h('button', { type: 'button', className: 'ms-button', onClick: browse, disabled: busy }, t('dialog.refresh')),
+          filesNote ? h('span', { className: 'ms-note' }, filesNote) : null,
         ),
-        files.length > 0
-          ? h(
-              'div',
-              { className: 'ms-files' },
-              files.map((file) =>
-                h(
-                  'button',
-                  {
-                    key: file.path,
-                    type: 'button',
-                    className: 'ms-file',
-                    title: file.path,
-                    onClick: () => {
-                      setPathInput(file.path)
-                      openPath(file.path)
-                    },
-                  },
-                  file.name,
-                ),
-              ),
-            )
-          : filesNote
-            ? h('div', { className: 'ms-files' }, h('span', { className: 'ms-status-detail' }, filesNote))
-            : null,
         h(
           'div',
           { className: 'ms-body' },
