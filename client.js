@@ -538,7 +538,9 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale'],
+      // Wait for the Sidebar services instead of reading them too early: the tab
+      // type must be registered before a chat command can open it.
+      inject: ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight'],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(LOCALE_NS, DICTIONARIES), 'molstar: dictionaries')
         t = ctx.locale.bind(LOCALE_NS)
@@ -570,11 +572,12 @@ window.__ModuleLoader__.load({
                 ],
               })
             } catch (error) {
-              // A Sidebar that rejects the type must not take the composer button down with it.
               console.warn('[molstar] the Sidebar tab type was not registered', error)
+              report({ event: 'register', ok: 'error', message: String(error && error.message ? error.message : error) })
               return () => {}
             }
           }, 'molstar: sidebar tab type')
+          report({ event: 'register', ok: 'done' })
           ctx.slots.inject('sidebar.right.pane.tab', () =>
             ctx.slots.register({ name: 'sidebar.right.pane.tab', key: TAB_ID }, ViewerPanel),
           )
