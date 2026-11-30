@@ -27,7 +27,7 @@ const BASE = '/molstar'
  * Version stamped on the viewer module URL. Bumping it here (and remounting the
  * plugin) makes the browser fetch a fresh adapter without restarting the app.
  */
-const VIEWER_VERSION = '0.10.3'
+const VIEWER_VERSION = '0.10.4'
 
 /** Directory holding the viewer build shipped with this package. */
 const VIEWER_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'viewer')
@@ -260,6 +260,23 @@ function createHandler(getRoot, state, hasConfiguredRoot) {
       state.debug.lastPollAt = new Date().toISOString()
       const current = state.command
       return json(current.action !== null && current.rev > since ? current : null)
+    }
+
+    if (pathname === BASE + '/pdb') {
+      const id = String(url.searchParams.get('id') || '').trim().toUpperCase()
+      if (!/^[0-9A-Z]{4}$/.test(id)) return text(400, 'Expected a 4-character PDB id')
+      try {
+        const upstream = await fetch(`https://files.rcsb.org/download/${id}.pdb`)
+        if (!upstream.ok) return text(upstream.status, `RCSB answered ${upstream.status}`)
+        const body = await upstream.text()
+        state.current = { path: `rcsb:${id}`, format: 'pdb', updatedAt: new Date().toISOString() }
+        return new Response(body, {
+          status: 200,
+          headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-molstar-format': 'pdb' },
+        })
+      } catch (error) {
+        return text(502, `Could not reach RCSB: ${error && error.message ? error.message : String(error)}`)
+      }
     }
 
     if (pathname === BASE + '/version') {

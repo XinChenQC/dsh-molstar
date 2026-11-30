@@ -433,7 +433,10 @@ window.__ModuleLoader__.load({
             let format = payload.format || 'pdb'
             const label = payload.label || payload.path || payload.pdbId || 'structure'
             if (text === '' && payload.pdbId) {
-              const response = await fetch(`https://files.rcsb.org/download/${String(payload.pdbId).toUpperCase()}.pdb`)
+              // Fetch through this plugin's Host: the page's CSP blocks direct
+              // requests to RCSB, and the Host can reach it either way.
+              const id = String(payload.pdbId).toUpperCase()
+              const response = await fetch(`/molstar/pdb?id=${encodeURIComponent(id)}`)
               if (response.ok) {
                 text = await response.text()
                 format = 'pdb'
