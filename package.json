@@ -6,11 +6,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/QuantaBricks/dsh-molstar.git"
+    "url": "git+https://github.com/XinChenQC/dsh-molstar.git"
   },
-  "homepage": "https://github.com/QuantaBricks/dsh-molstar#readme",
+  "homepage": "https://github.com/XinChenQC/dsh-molstar#readme",
   "bugs": {
-    "url": "https://github.com/QuantaBricks/dsh-molstar/issues"
+    "url": "https://github.com/XinChenQC/dsh-molstar/issues"
   },
   "keywords": [
     "dsh",
