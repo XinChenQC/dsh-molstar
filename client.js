@@ -26,6 +26,8 @@ window.__ModuleLoader__.load({
     const TAB_ID = 'dsh-molstar'
     const TAB_KIND = 'molstar'
     const VIEWER_PATH = '/molstar/viewer/molstar.js'
+    /** Bumped with the vendored build so a cached viewer module can never win. */
+    const VIEWER_QUERY = '?v=0.6.1'
     const LIST_PATH = '/molstar/files'
     const STRUCTURE_PATH = '/molstar/structure'
     const ROOTS_PATH = '/molstar/roots'
@@ -204,7 +206,7 @@ window.__ModuleLoader__.load({
     let viewerModule = null
     function loadViewerModule() {
       if (viewerModule === null) {
-        const url = new URL(VIEWER_PATH, window.location.origin).href
+        const url = new URL(VIEWER_PATH + VIEWER_QUERY, window.location.origin).href
         viewerModule = import(url).catch((cause) => {
           viewerModule = null
           throw cause
