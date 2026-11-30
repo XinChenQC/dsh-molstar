@@ -285,20 +285,18 @@ window.__ModuleLoader__.load({
             }
             viewerRef.current = viewer
             setStatus('ready')
-            const current = await fetchJson('/molstar/current').catch(() => null)
-            if (current && current.path) {
-              setPathInput(current.path)
-              await openPath(current.path, viewer)
-              return
-            }
             const rootsInfo = await fetchJson(ROOTS_PATH).catch(() => ({ roots: [] }))
             const firstRoot = Array.isArray(rootsInfo.roots) && rootsInfo.roots.length > 0 ? rootsInfo.roots[0] : null
-            if (firstRoot) setPathInput(firstRoot.path)
             const startDir = firstRoot ? firstRoot.path : ''
             const listing = await fetchJson(startDir ? `${LIST_PATH}?dir=${encodeURIComponent(startDir)}` : LIST_PATH).catch((cause) => ({ files: [], error: String(cause.message ?? cause) }))
             setDirectory(listing.directory || startDir)
             setFiles(Array.isArray(listing.files) ? listing.files : [])
             setFilesNote(listing.error ? String(listing.error) : '')
+            const current = await fetchJson('/molstar/current').catch(() => null)
+            if (current && current.path) {
+              setPathInput(current.path)
+              await openPath(current.path, viewer)
+            }
           })
           .catch((cause) => {
             if (disposed) return

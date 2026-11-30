@@ -224,12 +224,19 @@ function createHandler(getRoot, state, hasConfiguredRoot) {
     }
 
     if (pathname === BASE + '/files') {
-      const root = getRoot()
+      const configured = getRoot()
       const directory = url.searchParams.get('dir')
-      if (!directory && !hasConfiguredRoot) {
-        return json({ directory: null, files: [], error: 'No structure root configured: type a folder path, or set config.root in the patch.' }, 400)
+      let target
+      if (directory) {
+        target = path.isAbsolute(directory) ? directory : path.resolve(configured, directory)
+      } else if (hasConfiguredRoot) {
+        target = configured
+      } else {
+        // No folder asked for and no root configured: start at the most recently
+        // used workspace, so the panel always has something to list.
+        const roots = await readWorkspaceRoots()
+        target = roots.length > 0 ? roots[0].path : configured
       }
-      const target = directory ? (path.isAbsolute(directory) ? directory : path.resolve(root, directory)) : root
       try {
         const info = await stat(target)
         if (!info.isDirectory()) return json({ directory: target, files: [], error: 'Not a folder' }, 404)
