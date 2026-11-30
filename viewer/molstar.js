@@ -175,6 +175,19 @@ export async function createViewer(container, options = {}) {
       return { label, atomCount: null, count }
     },
 
+    /**
+     * Replace the polymer representation on the given chains.
+     * @param {string} type - EasyViewer representation type (`backbone` is the UI's "Tube").
+     * @param {string[]} chains - chain identifiers to apply it to.
+     */
+    async setRepresentation(type, chains) {
+      if (!viewer || typeof viewer.setChainPresentations !== 'function') return false
+      const list = Array.isArray(chains) && chains.length > 0 ? chains : []
+      if (list.length === 0) return false
+      await viewer.setChainPresentations(list.map((chain) => ({ chain, layers: [{ type }] })))
+      return true
+    },
+
     /** Move the camera to a point in structure coordinates. */
     focusPoint(point) {
       try {

@@ -308,6 +308,17 @@ window.__ModuleLoader__.load({
     /** PDB text of the structure currently shown, used for ligand-focused camera moves. */
     let lastStructureText = ''
 
+    /** Chain identifiers of the polymer part of a PDB file. */
+    function polymerChains(text) {
+      const chains = new Set()
+      for (const line of String(text || '').split(/\r?\n/)) {
+        if (!line.startsWith('ATOM')) continue
+        const chain = line.slice(21, 22).trim() || 'A'
+        chains.add(chain)
+      }
+      return [...chains]
+    }
+
     /** Centroid and radius of the non-water HETATM atoms in a PDB file. */
     function ligandFocusPoint(text) {
       const source = String(text || '')
@@ -461,6 +472,13 @@ window.__ModuleLoader__.load({
             return
           }
           if (command.action === 'style') {
+            if (payload.representation) {
+              // "Tube" in the QB menu is Mol*'s `backbone` representation.
+              const chains = polymerChains(lastStructureText)
+              if (chains.length > 0 && typeof viewer.setRepresentation === 'function') {
+                await viewer.setRepresentation(String(payload.representation), chains)
+              }
+            }
             await viewer.applyStyle(payload)
             return
           }
