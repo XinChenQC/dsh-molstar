@@ -204,8 +204,8 @@ export async function createViewer(container, options = {}) {
         try {
           await fn()
           applied.push(key)
-        } catch {
-          failed.push(key)
+        } catch (error) {
+          failed.push(`${key}: ${error && error.message ? error.message : String(error)}`)
         }
       }
 
