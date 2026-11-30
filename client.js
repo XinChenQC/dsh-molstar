@@ -308,6 +308,25 @@ window.__ModuleLoader__.load({
     /** PDB text of the structure currently shown, used for ligand-focused camera moves. */
     let lastStructureText = ''
 
+    /** The PDB text of what is shown, re-read from the Host when this panel is fresh. */
+    async function ensureStructureText() {
+      if (lastStructureText !== '') return lastStructureText
+      const current = await fetchJson('/molstar/current').catch(() => null)
+      if (!current || typeof current.path !== 'string' || current.path === '') return ''
+      try {
+        if (current.path.startsWith('rcsb:')) {
+          const response = await fetch(`/molstar/pdb?id=${encodeURIComponent(current.path.slice(5))}`)
+          if (response.ok) lastStructureText = await response.text()
+        } else {
+          const response = await fetch(`${STRUCTURE_PATH}?path=${encodeURIComponent(current.path)}`)
+          if (response.ok) lastStructureText = await response.text()
+        }
+      } catch {
+        /* leave the text empty */
+      }
+      return lastStructureText
+    }
+
     /** Chain identifiers of the polymer part of a PDB file. */
     function polymerChains(text) {
       const chains = new Set()
@@ -478,7 +497,11 @@ window.__ModuleLoader__.load({
             } catch {
               spec = {}
             }
-            if (spec && spec.representation && !spec.chains) spec.chains = polymerChains(lastStructureText)
+            if (spec && spec.representation && !spec.chains) {
+              const text = await ensureStructureText()
+              const chains = polymerChains(text)
+              if (chains.length > 0) spec.chains = chains
+            }
             const result = await viewer.applySpec(spec)
             report({ event: 'set', applied: String((result.applied || []).join(',')), failed: String((result.failed || []).join(',')) })
             return
@@ -497,7 +520,8 @@ window.__ModuleLoader__.load({
           if (command.action === 'focus') {
             const target = String(payload.target || 'ligand').toLowerCase()
             if (target === 'ligand') {
-              const point = ligandFocusPoint(lastStructureText)
+              const text = await ensureStructureText()
+              const point = ligandFocusPoint(text)
               if (point !== null && typeof viewer.focusPoint === 'function') viewer.focusPoint(point)
             }
             return
