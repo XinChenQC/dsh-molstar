@@ -10,59 +10,59 @@
   @media (prefers-color-scheme: dark) { body { background: #12161b; color: #e6ebf1; } .card { background: #1a2129 !important; border-color: #2b3540 !important; } }
   h1 { font-size: 16px; margin: 0 0 4px; }
   p.lead { margin: 0 0 22px; opacity: .7; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
   .card { background: #fff; border: 1px solid #e2e6ea; border-radius: 12px; padding: 16px; }
   .card h2 { font-size: 13px; margin: 0 0 12px; font-weight: 600; }
   .card h2 span { font-weight: 400; opacity: .55; }
-  .sizes { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; color: #3b4550; }
-  @media (prefers-color-scheme: dark) { .sizes { color: #c3ccd6; } }
+  .sizes { display: flex; align-items: center; gap: 20px; margin-bottom: 12px; }
   .sizes figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 10px; opacity: .65; }
   .hint { font-size: 11px; opacity: .6; }
+  button { font: inherit; font-size: 12px; padding: 6px 10px; border-radius: 8px; border: 1px solid #cfd6dd; background: transparent; color: inherit; cursor: pointer; }
 </style>
 </head>
 <body>
   <h1>Biomolecule View — pick a glyph</h1>
-  <p class="lead">Each row is the same drawing at 16 / 24 / 48 px. Reply with the letter you want.</p>
+  <p class="lead">Real sizes: 16 / 24 / 48 px. Reply with the letter.</p>
   <div class="grid">
 
     <div class="card">
-      <h2>A <span>double helix (current)</span></h2>
+      <h2>A <span>Tabler dna-2 (current)</span></h2>
       <div class="sizes">
-        <figure><svg viewBox="0 0 16 16" width="16" height="16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.6 2C10 4 10 6 5.6 8 1.2 10 1.2 12 5.6 14"/><path d="M10.4 2C6 4 6 6 10.4 8 14.8 10 14.8 12 10.4 14"/><path d="M6.3 6.3H9.7" stroke-width="1"/><path d="M6.3 9.7H9.7" stroke-width="1"/></g></svg><span>16</span></figure>
-        <figure><svg viewBox="0 0 16 16" width="24" height="24"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.6 2C10 4 10 6 5.6 8 1.2 10 1.2 12 5.6 14"/><path d="M10.4 2C6 4 6 6 10.4 8 14.8 10 14.8 12 10.4 14"/><path d="M6.3 6.3H9.7" stroke-width="1"/><path d="M6.3 9.7H9.7" stroke-width="1"/></g></svg><span>24</span></figure>
-        <figure><svg viewBox="0 0 16 16" width="48" height="48"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.6 2C10 4 10 6 5.6 8 1.2 10 1.2 12 5.6 14"/><path d="M10.4 2C6 4 6 6 10.4 8 14.8 10 14.8 12 10.4 14"/><path d="M6.3 6.3H9.7" stroke-width="1"/><path d="M6.3 9.7H9.7" stroke-width="1"/></g></svg><span>48</span></figure>
+        <figure><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3v1c-.01 3.352 -1.68 6.023 -5.008 8.014c-3.328 1.99 3.336 -2 .008 -.014c-3.328 1.99 -5 4.662 -5.008 8.014v1"/><path d="M17 21.014v-1c-.01 -3.352 -1.68 -6.023 -5.008 -8.014c-3.328 -1.99 3.336 2 .008 .014c-3.328 -1.991 -5 -4.662 -5.008 -8.014v-1"/><path d="M7 4h10"/><path d="M7 20h10"/><path d="M8 8h8"/><path d="M8 16h8"/></svg><span>16</span></figure>
+        <figure><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3v1c-.01 3.352 -1.68 6.023 -5.008 8.014c-3.328 1.99 3.336 -2 .008 -.014c-3.328 1.99 -5 4.662 -5.008 8.014v1"/><path d="M17 21.014v-1c-.01 -3.352 -1.68 -6.023 -5.008 -8.014c-3.328 -1.99 3.336 2 .008 .014c-3.328 -1.991 -5 -4.662 -5.008 -8.014v-1"/><path d="M7 4h10"/><path d="M7 20h10"/><path d="M8 8h8"/><path d="M8 16h8"/></svg><span>24</span></figure>
+        <figure><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3v1c-.01 3.352 -1.68 6.023 -5.008 8.014c-3.328 1.99 3.336 -2 .008 -.014c-3.328 1.99 -5 4.662 -5.008 8.014v1"/><path d="M17 21.014v-1c-.01 -3.352 -1.68 -6.023 -5.008 -8.014c-3.328 -1.99 3.336 2 .008 .014c-3.328 -1.991 -5 -4.662 -5.008 -8.014v-1"/><path d="M7 4h10"/><path d="M7 20h10"/><path d="M8 8h8"/><path d="M8 16h8"/></svg><span>48</span></figure>
       </div>
-      <div class="hint">Two crossing strands with rungs.</div>
+      <div class="hint">Two strands, four rungs. Clean at every size.</div>
     </div>
 
     <div class="card">
-      <h2>B <span>slanted ribbon loops</span></h2>
+      <h2>B <span>Tabler dna</span></h2>
       <div class="sizes">
-        <figure><svg viewBox="0 0 16 16" width="16" height="16"><g fill="currentColor"><path opacity=".95" d="M2.5 4.6C5.8 2.6 10.2 2.8 13.2 4.6 10.4 6.7 6 6.9 2.5 4.6Z"/><path opacity=".55" d="M2.1 8C5.4 6 9.8 6.2 12.8 8 10 10.1 5.6 10.3 2.1 8Z"/><path opacity=".95" d="M1.7 11.4C5 9.4 9.4 9.6 12.4 11.4 9.6 13.5 5.2 13.7 1.7 11.4Z"/></g><g fill="none" stroke="currentColor" stroke-width="1.1" opacity=".9"><path d="M12.4 5.4C13.1 6.4 13 7.1 12.3 7.9"/><path d="M12 8.8C12.7 9.8 12.6 10.5 11.9 11.3"/></g></svg><span>16</span></figure>
-        <figure><svg viewBox="0 0 16 16" width="24" height="24"><g fill="currentColor"><path opacity=".95" d="M2.5 4.6C5.8 2.6 10.2 2.8 13.2 4.6 10.4 6.7 6 6.9 2.5 4.6Z"/><path opacity=".55" d="M2.1 8C5.4 6 9.8 6.2 12.8 8 10 10.1 5.6 10.3 2.1 8Z"/><path opacity=".95" d="M1.7 11.4C5 9.4 9.4 9.6 12.4 11.4 9.6 13.5 5.2 13.7 1.7 11.4Z"/></g><g fill="none" stroke="currentColor" stroke-width="1.1" opacity=".9"><path d="M12.4 5.4C13.1 6.4 13 7.1 12.3 7.9"/><path d="M12 8.8C12.7 9.8 12.6 10.5 11.9 11.3"/></g></svg><span>24</span></figure>
-        <figure><svg viewBox="0 0 16 16" width="48" height="48"><g fill="currentColor"><path opacity=".95" d="M2.5 4.6C5.8 2.6 10.2 2.8 13.2 4.6 10.4 6.7 6 6.9 2.5 4.6Z"/><path opacity=".55" d="M2.1 8C5.4 6 9.8 6.2 12.8 8 10 10.1 5.6 10.3 2.1 8Z"/><path opacity=".95" d="M1.7 11.4C5 9.4 9.4 9.6 12.4 11.4 9.6 13.5 5.2 13.7 1.7 11.4Z"/></g><g fill="none" stroke="currentColor" stroke-width="1.1" opacity=".9"><path d="M12.4 5.4C13.1 6.4 13 7.1 12.3 7.9"/><path d="M12 8.8C12.7 9.8 12.6 10.5 11.9 11.3"/></g></svg><span>48</span></figure>
+        <figure><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656"/><path d="M9.172 20.485a4 4 0 1 0 -5.657 -5.657"/><path d="M14.828 3.515a4 4 0 0 0 5.657 5.657"/></svg><span>16</span></figure>
+        <figure><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656"/><path d="M9.172 20.485a4 4 0 1 0 -5.657 -5.657"/><path d="M14.828 3.515a4 4 0 0 0 5.657 5.657"/></svg><span>24</span></figure>
+        <figure><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656"/><path d="M9.172 20.485a4 4 0 1 0 -5.657 -5.657"/><path d="M14.828 3.515a4 4 0 0 0 5.657 5.657"/></svg><span>48</span></figure>
       </div>
-      <div class="hint">Three filled loops, slanted, alternating depth — closest to the reference.</div>
+      <div class="hint">Abstract helix arcs, no rungs.</div>
     </div>
 
     <div class="card">
-      <h2>C <span>coil strokes</span></h2>
+      <h2>C <span>MDI dna (solid)</span></h2>
       <div class="sizes">
-        <figure><svg viewBox="0 0 16 16" width="16" height="16"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3.4 4.2C6.6 3 9.4 3.4 12.7 4.9"/><path opacity=".55" d="M3.1 7.3C6.3 6.1 9.1 6.5 12.4 8"/><path d="M2.8 10.4C6 9.2 8.8 9.6 12.1 11.1"/></g></svg><span>16</span></figure>
-        <figure><svg viewBox="0 0 16 16" width="24" height="24"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3.4 4.2C6.6 3 9.4 3.4 12.7 4.9"/><path opacity=".55" d="M3.1 7.3C6.3 6.1 9.1 6.5 12.4 8"/><path d="M2.8 10.4C6 9.2 8.8 9.6 12.1 11.1"/></g></svg><span>24</span></figure>
-        <figure><svg viewBox="0 0 16 16" width="48" height="48"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3.4 4.2C6.6 3 9.4 3.4 12.7 4.9"/><path opacity=".55" d="M3.1 7.3C6.3 6.1 9.1 6.5 12.4 8"/><path d="M2.8 10.4C6 9.2 8.8 9.6 12.1 11.1"/></g></svg><span>48</span></figure>
+        <figure><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M4,2H6V4C6,5.44 6.68,6.61 7.88,7.78C8.74,8.61 9.89,9.41 11.09,10.2L9.26,11.39C8.27,10.72 7.31,10 6.5,9.21C5.07,7.82 4,6.1 4,4V2M18,2H20V4C20,6.1 18.93,7.82 17.5,9.21C16.09,10.59 14.29,11.73 12.54,12.84C10.79,13.96 9.09,15.05 7.88,16.22C6.68,17.39 6,18.56 6,20V22H4V20C4,17.9 5.07,16.18 6.5,14.79C7.91,13.41 9.71,12.27 11.46,11.16C13.21,10.04 14.91,8.95 16.12,7.78C17.32,6.61 18,5.44 18,4V2M14.74,12.61C15.73,13.28 16.69,14 17.5,14.79C18.93,16.18 20,17.9 20,20V22H18V20C18,18.56 17.32,17.39 16.12,16.22C15.26,15.39 14.11,14.59 12.91,13.8L14.74,12.61M7,3H17V4L16.94,4.5H7.06L7,4V3M7.68,6H16.32C16.08,6.34 15.8,6.69 15.42,7.06L14.91,7.5H9.07L8.58,7.06C8.2,6.69 7.92,6.34 7.68,6M9.09,16.5H14.93L15.42,16.94C15.8,17.31 16.08,17.66 16.32,18H7.68C7.92,17.66 8.2,17.31 8.58,16.94L9.09,16.5M7.06,19.5H16.94L17,20V21H7V20L7.06,19.5Z"/></svg><span>16</span></figure>
+        <figure><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M4,2H6V4C6,5.44 6.68,6.61 7.88,7.78C8.74,8.61 9.89,9.41 11.09,10.2L9.26,11.39C8.27,10.72 7.31,10 6.5,9.21C5.07,7.82 4,6.1 4,4V2M18,2H20V4C20,6.1 18.93,7.82 17.5,9.21C16.09,10.59 14.29,11.73 12.54,12.84C10.79,13.96 9.09,15.05 7.88,16.22C6.68,17.39 6,18.56 6,20V22H4V20C4,17.9 5.07,16.18 6.5,14.79C7.91,13.41 9.71,12.27 11.46,11.16C13.21,10.04 14.91,8.95 16.12,7.78C17.32,6.61 18,5.44 18,4V2M14.74,12.61C15.73,13.28 16.69,14 17.5,14.79C18.93,16.18 20,17.9 20,20V22H18V20C18,18.56 17.32,17.39 16.12,16.22C15.26,15.39 14.11,14.59 12.91,13.8L14.74,12.61M7,3H17V4L16.94,4.5H7.06L7,4V3M7.68,6H16.32C16.08,6.34 15.8,6.69 15.42,7.06L14.91,7.5H9.07L8.58,7.06C8.2,6.69 7.92,6.34 7.68,6M9.09,16.5H14.93L15.42,16.94C15.8,17.31 16.08,17.66 16.32,18H7.68C7.92,17.66 8.2,17.31 8.58,16.94L9.09,16.5M7.06,19.5H16.94L17,20V21H7V20L7.06,19.5Z"/></svg><span>24</span></figure>
+        <figure><svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor"><path d="M4,2H6V4C6,5.44 6.68,6.61 7.88,7.78C8.74,8.61 9.89,9.41 11.09,10.2L9.26,11.39C8.27,10.72 7.31,10 6.5,9.21C5.07,7.82 4,6.1 4,4V2M18,2H20V4C20,6.1 18.93,7.82 17.5,9.21C16.09,10.59 14.29,11.73 12.54,12.84C10.79,13.96 9.09,15.05 7.88,16.22C6.68,17.39 6,18.56 6,20V22H4V20C4,17.9 5.07,16.18 6.5,14.79C7.91,13.41 9.71,12.27 11.46,11.16C13.21,10.04 14.91,8.95 16.12,7.78C17.32,6.61 18,5.44 18,4V2M14.74,12.61C15.73,13.28 16.69,14 17.5,14.79C18.93,16.18 20,17.9 20,20V22H18V20C18,18.56 17.32,17.39 16.12,16.22C15.26,15.39 14.11,14.59 12.91,13.8L14.74,12.61M7,3H17V4L16.94,4.5H7.06L7,4V3M7.68,6H16.32C16.08,6.34 15.8,6.69 15.42,7.06L14.91,7.5H9.07L8.58,7.06C8.2,6.69 7.92,6.34 7.68,6M9.09,16.5H14.93L15.42,16.94C15.8,17.31 16.08,17.66 16.32,18H7.68C7.92,17.66 8.2,17.31 8.58,16.94L9.09,16.5M7.06,19.5H16.94L17,20V21H7V20L7.06,19.5Z"/></svg><span>48</span></figure>
       </div>
-      <div class="hint">Bold slanted bars; safest at 16 px.</div>
+      <div class="hint">Filled, highest contrast at 16 px.</div>
     </div>
 
     <div class="card">
-      <h2>D <span>ribbon with fold</span></h2>
+      <h2>D <span>ribbon loops (my drawing)</span></h2>
       <div class="sizes">
-        <figure><svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M2.4 11.6C4.9 8.9 9.4 6.1 13.6 3.2L12.2 5.9C8.9 7.9 6.1 10.4 4.1 13.4Z"/><path fill="currentColor" opacity=".6" d="M2.4 11.6C4.4 8.6 7.2 6.1 10.5 4.1L8.9 6.4C6.9 8 4.9 10 3.4 12.4Z"/><path fill="currentColor" opacity=".45" d="M13.6 3.2 12.2 5.9 10.5 4.1Z"/></svg><span>16</span></figure>
-        <figure><svg viewBox="0 0 16 16" width="24" height="24"><path fill="currentColor" d="M2.4 11.6C4.9 8.9 9.4 6.1 13.6 3.2L12.2 5.9C8.9 7.9 6.1 10.4 4.1 13.4Z"/><path fill="currentColor" opacity=".6" d="M2.4 11.6C4.4 8.6 7.2 6.1 10.5 4.1L8.9 6.4C6.9 8 4.9 10 3.4 12.4Z"/><path fill="currentColor" opacity=".45" d="M13.6 3.2 12.2 5.9 10.5 4.1Z"/></svg><span>24</span></figure>
-        <figure><svg viewBox="0 0 16 16" width="48" height="48"><path fill="currentColor" d="M2.4 11.6C4.9 8.9 9.4 6.1 13.6 3.2L12.2 5.9C8.9 7.9 6.1 10.4 4.1 13.4Z"/><path fill="currentColor" opacity=".6" d="M2.4 11.6C4.4 8.6 7.2 6.1 10.5 4.1L8.9 6.4C6.9 8 4.9 10 3.4 12.4Z"/><path fill="currentColor" opacity=".45" d="M13.6 3.2 12.2 5.9 10.5 4.1Z"/></svg><span>48</span></figure>
+        <figure><svg viewBox="0 0 16 16" width="16" height="16"><g fill="currentColor"><path d="M2.5 4.6C5.8 2.6 10.2 2.8 13.2 4.6 10.4 6.7 6 6.9 2.5 4.6Z"/><path opacity=".55" d="M2.1 8C5.4 6 9.8 6.2 12.8 8 10 10.1 5.6 10.3 2.1 8Z"/><path d="M1.7 11.4C5 9.4 9.4 9.6 12.4 11.4 9.6 13.5 5.2 13.7 1.7 11.4Z"/></g></svg><span>16</span></figure>
+        <figure><svg viewBox="0 0 16 16" width="24" height="24"><g fill="currentColor"><path d="M2.5 4.6C5.8 2.6 10.2 2.8 13.2 4.6 10.4 6.7 6 6.9 2.5 4.6Z"/><path opacity=".55" d="M2.1 8C5.4 6 9.8 6.2 12.8 8 10 10.1 5.6 10.3 2.1 8Z"/><path d="M1.7 11.4C5 9.4 9.4 9.6 12.4 11.4 9.6 13.5 5.2 13.7 1.7 11.4Z"/></g></svg><span>24</span></figure>
+        <figure><svg viewBox="0 0 16 16" width="48" height="48"><g fill="currentColor"><path d="M2.5 4.6C5.8 2.6 10.2 2.8 13.2 4.6 10.4 6.7 6 6.9 2.5 4.6Z"/><path opacity=".55" d="M2.1 8C5.4 6 9.8 6.2 12.8 8 10 10.1 5.6 10.3 2.1 8Z"/><path d="M1.7 11.4C5 9.4 9.4 9.6 12.4 11.4 9.6 13.5 5.2 13.7 1.7 11.4Z"/></g></svg><span>48</span></figure>
       </div>
-      <div class="hint">A single diagonal ribbon with a fold; no loops.</div>
+      <div class="hint">The one you just called ugly, kept for comparison.</div>
     </div>
 
   </div>

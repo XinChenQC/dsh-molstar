@@ -169,25 +169,22 @@ window.__ModuleLoader__.load({
       return h('style', { 'data-dsh-plugin': 'molstar', dangerouslySetInnerHTML: { __html: STYLES } })
     }
 
-    /** Slanted ribbon loops: a protein helix, drawn as three filled bands with depth. */
+    /**
+     * Tabler's `dna-2` outline (MIT, https://tabler.io/icons), the card glyph.
+     * Drawn in a 24-unit box so the strokes survive the 16 px card size.
+     */
     function BiomoleculeGlyph(props) {
       const extra = props && typeof props === 'object' ? props : {}
+      const base = { viewBox: '0 0 24 24', width: 16, height: 16, fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true', focusable: 'false' }
       return h(
         'svg',
-        Object.assign({ viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': 'true', focusable: 'false' }, extra),
-        h(
-          'g',
-          { fill: 'currentColor' },
-          h('path', { opacity: 0.95, d: 'M2.5 4.6C5.8 2.6 10.2 2.8 13.2 4.6 10.4 6.7 6 6.9 2.5 4.6Z' }),
-          h('path', { opacity: 0.55, d: 'M2.1 8C5.4 6 9.8 6.2 12.8 8 10 10.1 5.6 10.3 2.1 8Z' }),
-          h('path', { opacity: 0.95, d: 'M1.7 11.4C5 9.4 9.4 9.6 12.4 11.4 9.6 13.5 5.2 13.7 1.7 11.4Z' }),
-        ),
-        h(
-          'g',
-          { fill: 'none', stroke: 'currentColor', strokeWidth: 1.1, opacity: 0.9 },
-          h('path', { d: 'M12.4 5.4C13.1 6.4 13 7.1 12.3 7.9' }),
-          h('path', { d: 'M12 8.8C12.7 9.8 12.6 10.5 11.9 11.3' }),
-        ),
+        Object.assign(base, extra),
+        h('path', { d: 'M17 3v1c-.01 3.352 -1.68 6.023 -5.008 8.014c-3.328 1.99 3.336 -2 .008 -.014c-3.328 1.99 -5 4.662 -5.008 8.014v1' }),
+        h('path', { d: 'M17 21.014v-1c-.01 -3.352 -1.68 -6.023 -5.008 -8.014c-3.328 -1.99 3.336 2 .008 .014c-3.328 -1.991 -5 -4.662 -5.008 -8.014v-1' }),
+        h('path', { d: 'M7 4h10' }),
+        h('path', { d: 'M7 20h10' }),
+        h('path', { d: 'M8 8h8' }),
+        h('path', { d: 'M8 16h8' }),
       )
     }
 
