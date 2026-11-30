@@ -54,6 +54,24 @@ function molstarFormat(format) {
 }
 
 /**
+ * Empty the scene. `loadInputs` adds to whatever the plugin already shows, so a
+ * replace has to clear the plugin state first.
+ * @param {any} viewer - the EasyViewer instance.
+ */
+function clearScene(viewer) {
+  try {
+    if (viewer.plugin && typeof viewer.plugin.clear === 'function') {
+      viewer.plugin.clear()
+      return
+    }
+  } catch { /* fall through */ }
+  try {
+    const hierarchy = viewer.plugin && viewer.plugin.managers && viewer.plugin.managers.structure && viewer.plugin.managers.structure.hierarchy
+    if (hierarchy && typeof hierarchy.clear === 'function') hierarchy.clear()
+  } catch { /* nothing else to try */ }
+}
+
+/**
  * Create one viewer bound to a container element.
  * @param {HTMLElement} container - element the viewer fills.
  * @param {{ onSelection?: (selection: object | null) => void }} [options]
@@ -88,8 +106,12 @@ export async function createViewer(container, options = {}) {
       const format = molstarFormat(input && input.format)
       const label = (input && input.label) || 'structure'
       const entry = { data: text, format, label }
-      if (options.append === true && structures.length > 0) structures.push(entry)
-      else structures.splice(0, structures.length, entry)
+      if (options.append === true && structures.length > 0) {
+        structures.push(entry)
+      } else {
+        structures.splice(0, structures.length, entry)
+        clearScene(viewer)
+      }
       await viewer.loadInputs({ structures: structures.slice() })
       return { label, atomCount: null, count: structures.length }
     },
