@@ -13,6 +13,7 @@
  */
 
 import { readFile, readdir, stat } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -54,6 +55,76 @@ function structureFormat(file) {
   if (extension === '.mol' || extension === '.mol2' || extension === '.sdf') return 'sdf'
   if (extension === '.xyz') return 'xyz'
   return 'cif'
+}
+
+/**
+ * Collect structure files under one directory, shallow first.
+ * Hidden folders, `node_modules` and `.git` are skipped; the walk stops at 500
+ * files so a large project cannot stall the panel.
+ * @param {string} directory - folder to scan.
+ * @param {number} depth - remaining levels to descend.
+ * @returns {Promise<Array<{ name: string, path: string }>>} found files.
+ */
+async function collectStructures(directory, depth) {
+  const found = []
+  const queue = [{ dir: directory, depth }]
+  while (queue.length > 0 && found.length < 500) {
+    const current = queue.shift()
+    let entries
+    try {
+      entries = await readdir(current.dir, { withFileTypes: true })
+    } catch {
+      continue
+    }
+    for (const entry of entries) {
+      if (found.length >= 500) break
+      if (entry.name.startsWith('.') || entry.name === 'node_modules') continue
+      const full = path.join(current.dir, entry.name)
+      if (entry.isDirectory()) {
+        if (current.depth > 1) queue.push({ dir: full, depth: current.depth - 1 })
+        continue
+      }
+      if (!entry.isFile()) continue
+      if (structureFormat(entry.name) === null) continue
+      found.push({ name: entry.name, path: full })
+    }
+  }
+  found.sort((a, b) => a.name.localeCompare(b.name))
+  return found
+}
+
+/**
+ * Workspace folders this Harness knows about, read from its own workspace
+ * storage so the panel can offer "open a structure from a project" without the
+ * user typing an absolute path.
+ * @returns {Promise<Array<{ title: string, path: string }>>} Existing workspace folders, most recently used first.
+ */
+async function readWorkspaceRoots() {
+  const home = process.env.DSH_HOME || path.join(homedir(), '.dsh')
+  try {
+    const raw = await readFile(path.join(home, 'storages', 'workspace.json'), 'utf8')
+    const parsed = JSON.parse(raw)
+    const table = parsed && parsed.tables && parsed.tables.workspaces ? parsed.tables.workspaces : {}
+    const roots = []
+    for (const value of Object.values(table)) {
+      if (!value || typeof value.path !== 'string') continue
+      try {
+        const info = await stat(value.path)
+        if (!info.isDirectory()) continue
+      } catch {
+        continue
+      }
+      roots.push({
+        title: typeof value.title === 'string' ? value.title : path.basename(value.path),
+        path: value.path,
+        updatedAt: typeof value.updatedAt === 'string' ? value.updatedAt : '',
+      })
+    }
+    roots.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
+    return roots.map(({ title, path: rootPath }) => ({ title, path: rootPath }))
+  } catch {
+    return []
+  }
 }
 
 function text(status, body, cache = 'no-store') {
@@ -140,6 +211,10 @@ function createHandler(getRoot, state, hasConfiguredRoot) {
       return json(state.current)
     }
 
+    if (pathname === BASE + '/roots') {
+      return json({ roots: await readWorkspaceRoots() })
+    }
+
     if (pathname === BASE + '/files') {
       const root = getRoot()
       const directory = url.searchParams.get('dir')
@@ -148,15 +223,10 @@ function createHandler(getRoot, state, hasConfiguredRoot) {
       }
       const target = directory ? (path.isAbsolute(directory) ? directory : path.resolve(root, directory)) : root
       try {
-        const entries = await readdir(target, { withFileTypes: true })
-        const files = []
-        for (const entry of entries) {
-          if (!entry.isFile()) continue
-          if (structureFormat(entry.name) === null) continue
-          files.push({ name: entry.name, path: path.join(target, entry.name) })
-        }
-        files.sort((a, b) => a.name.localeCompare(b.name))
-        return json({ directory: target, files: files.slice(0, 500) })
+        const info = await stat(target)
+        if (!info.isDirectory()) return json({ directory: target, files: [], error: 'Not a folder' }, 404)
+        const files = await collectStructures(target, 3)
+        return json({ directory: target, files })
       } catch (error) {
         return json({ directory: target, files: [], error: String(error && error.message ? error.message : error) }, 404)
       }
