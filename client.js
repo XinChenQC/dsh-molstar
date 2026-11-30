@@ -98,7 +98,18 @@ window.__ModuleLoader__.load({
     let pendingCommand = null
     let commandRevision = 0
     let sidebarRight = null
+    let pluginContext = null
     const commandListeners = new Set()
+
+    /** Report one command outcome to the Host so a blind session can be debugged. */
+    function report(fields) {
+      try {
+        const params = new URLSearchParams(fields)
+        fetch(`/molstar/report?${params.toString()}`).catch(() => {})
+      } catch {
+        /* reporting must never break the command */
+      }
+    }
 
     function publishCommand(command) {
       pendingCommand = command
@@ -119,12 +130,16 @@ window.__ModuleLoader__.load({
         if (!command || typeof command.rev !== 'number') return
         commandRevision = command.rev
         publishCommand(command)
-        if (sidebarRight && typeof sidebarRight.openTab === 'function') {
+        const controller = pluginContext && typeof pluginContext.get === 'function' ? pluginContext.get('sidebarRight') : null
+        if (controller && typeof controller.openTab === 'function') {
           try {
-            sidebarRight.openTab(TAB_KIND)
-          } catch {
-            /* the page opens when the user visits the Sidebar */
+            controller.openTab(TAB_KIND)
+            report({ event: 'command', rev: String(command.rev), sidebar: '1', open: 'ok' })
+          } catch (error) {
+            report({ event: 'command', rev: String(command.rev), sidebar: '1', open: 'error', message: String(error && error.message ? error.message : error) })
           }
+        } else {
+          report({ event: 'command', rev: String(command.rev), sidebar: '0', open: 'missing' })
         }
       } catch {
         /* the Host may be restarting; the next tick retries */
@@ -529,6 +544,7 @@ window.__ModuleLoader__.load({
         t = ctx.locale.bind(LOCALE_NS)
         ctx.effect(() => ctx.locale.subscribe(() => publish()), 'molstar: active locale')
 
+        pluginContext = ctx
         const tabs = ctx.get('sidebarRightTabs')
         sidebarRight = ctx.get('sidebarRight') ?? null
         ctx.effect(() => {

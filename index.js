@@ -259,6 +259,14 @@ function createHandler(getRoot, state, hasConfiguredRoot) {
       return json(state.debug)
     }
 
+    if (pathname === BASE + '/report') {
+      const fields = {}
+      for (const [key, value] of url.searchParams) fields[key] = value
+      fields.at = new Date().toISOString()
+      state.debug.lastReport = fields
+      return json({ ok: true })
+    }
+
     if (pathname === BASE + '/files') {
       const configured = getRoot()
       const directory = url.searchParams.get('dir')
