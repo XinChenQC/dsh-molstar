@@ -493,16 +493,20 @@ window.__ModuleLoader__.load({
         const tabs = ctx.get('sidebarRightTabs')
         sidebarRight = ctx.get('sidebarRight') ?? null
         if (tabs) {
-          ctx.effect(
-            () =>
-              tabs.register({
+          ctx.effect(() => {
+            try {
+              return tabs.register({
                 id: TAB_ID,
                 kind: TAB_KIND,
                 title: () => t('panel.title'),
                 guide: [{ id: TAB_KIND, title: t('panel.title'), description: t('guide.description') }],
-              }),
-            'molstar: sidebar tab type',
-          )
+              })
+            } catch (error) {
+              // A Sidebar that rejects the type must not take the composer button down with it.
+              console.warn('[molstar] the Sidebar tab type was not registered', error)
+              return () => {}
+            }
+          }, 'molstar: sidebar tab type')
           ctx.slots.inject('sidebar.right.pane.tab', () =>
             ctx.slots.register({ name: 'sidebar.right.pane.tab', key: TAB_ID }, ViewerPanel),
           )
