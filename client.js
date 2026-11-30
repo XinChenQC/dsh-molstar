@@ -169,7 +169,7 @@ window.__ModuleLoader__.load({
       return h('style', { 'data-dsh-plugin': 'molstar', dangerouslySetInnerHTML: { __html: STYLES } })
     }
 
-    /** A double helix: two crossing strands with base-pair rungs, legible at 16 px. */
+    /** Slanted ribbon loops: a protein helix, drawn as three filled bands with depth. */
     function BiomoleculeGlyph(props) {
       const extra = props && typeof props === 'object' ? props : {}
       return h(
@@ -177,11 +177,16 @@ window.__ModuleLoader__.load({
         Object.assign({ viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': 'true', focusable: 'false' }, extra),
         h(
           'g',
-          { fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' },
-          h('path', { d: 'M5.6 2C10 4 10 6 5.6 8 1.2 10 1.2 12 5.6 14' }),
-          h('path', { d: 'M10.4 2C6 4 6 6 10.4 8 14.8 10 14.8 12 10.4 14' }),
-          h('path', { d: 'M6.3 6.3H9.7', strokeWidth: 1 }),
-          h('path', { d: 'M6.3 9.7H9.7', strokeWidth: 1 }),
+          { fill: 'currentColor' },
+          h('path', { opacity: 0.95, d: 'M2.5 4.6C5.8 2.6 10.2 2.8 13.2 4.6 10.4 6.7 6 6.9 2.5 4.6Z' }),
+          h('path', { opacity: 0.55, d: 'M2.1 8C5.4 6 9.8 6.2 12.8 8 10 10.1 5.6 10.3 2.1 8Z' }),
+          h('path', { opacity: 0.95, d: 'M1.7 11.4C5 9.4 9.4 9.6 12.4 11.4 9.6 13.5 5.2 13.7 1.7 11.4Z' }),
+        ),
+        h(
+          'g',
+          { fill: 'none', stroke: 'currentColor', strokeWidth: 1.1, opacity: 0.9 },
+          h('path', { d: 'M12.4 5.4C13.1 6.4 13 7.1 12.3 7.9' }),
+          h('path', { d: 'M12 8.8C12.7 9.8 12.6 10.5 11.9 11.3' }),
         ),
       )
     }

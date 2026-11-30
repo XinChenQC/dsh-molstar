@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Biomolecule View — glyph candidates</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; padding: 28px; font: 14px/1.6 ui-sans-serif, system-ui, sans-serif; background: #f6f7f9; color: #1b1f24; }
+  @media (prefers-color-scheme: dark) { body { background: #12161b; color: #e6ebf1; } .card { background: #1a2129 !important; border-color: #2b3540 !important; } }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  p.lead { margin: 0 0 22px; opacity: .7; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .card { background: #fff; border: 1px solid #e2e6ea; border-radius: 12px; padding: 16px; }
+  .card h2 { font-size: 13px; margin: 0 0 12px; font-weight: 600; }
+  .card h2 span { font-weight: 400; opacity: .55; }
+  .sizes { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; color: #3b4550; }
+  @media (prefers-color-scheme: dark) { .sizes { color: #c3ccd6; } }
+  .sizes figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 10px; opacity: .65; }
+  .hint { font-size: 11px; opacity: .6; }
+</style>
+</head>
+<body>
+  <h1>Biomolecule View — pick a glyph</h1>
+  <p class="lead">Each row is the same drawing at 16 / 24 / 48 px. Reply with the letter you want.</p>
+  <div class="grid">
+
+    <div class="card">
+      <h2>A <span>double helix (current)</span></h2>
+      <div class="sizes">
+        <figure><svg viewBox="0 0 16 16" width="16" height="16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.6 2C10 4 10 6 5.6 8 1.2 10 1.2 12 5.6 14"/><path d="M10.4 2C6 4 6 6 10.4 8 14.8 10 14.8 12 10.4 14"/><path d="M6.3 6.3H9.7" stroke-width="1"/><path d="M6.3 9.7H9.7" stroke-width="1"/></g></svg><span>16</span></figure>
+        <figure><svg viewBox="0 0 16 16" width="24" height="24"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.6 2C10 4 10 6 5.6 8 1.2 10 1.2 12 5.6 14"/><path d="M10.4 2C6 4 6 6 10.4 8 14.8 10 14.8 12 10.4 14"/><path d="M6.3 6.3H9.7" stroke-width="1"/><path d="M6.3 9.7H9.7" stroke-width="1"/></g></svg><span>24</span></figure>
+        <figure><svg viewBox="0 0 16 16" width="48" height="48"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5.6 2C10 4 10 6 5.6 8 1.2 10 1.2 12 5.6 14"/><path d="M10.4 2C6 4 6 6 10.4 8 14.8 10 14.8 12 10.4 14"/><path d="M6.3 6.3H9.7" stroke-width="1"/><path d="M6.3 9.7H9.7" stroke-width="1"/></g></svg><span>48</span></figure>
+      </div>
+      <div class="hint">Two crossing strands with rungs.</div>
+    </div>
+
+    <div class="card">
+      <h2>B <span>slanted ribbon loops</span></h2>
+      <div class="sizes">
+        <figure><svg viewBox="0 0 16 16" width="16" height="16"><g fill="currentColor"><path opacity=".95" d="M2.5 4.6C5.8 2.6 10.2 2.8 13.2 4.6 10.4 6.7 6 6.9 2.5 4.6Z"/><path opacity=".55" d="M2.1 8C5.4 6 9.8 6.2 12.8 8 10 10.1 5.6 10.3 2.1 8Z"/><path opacity=".95" d="M1.7 11.4C5 9.4 9.4 9.6 12.4 11.4 9.6 13.5 5.2 13.7 1.7 11.4Z"/></g><g fill="none" stroke="currentColor" stroke-width="1.1" opacity=".9"><path d="M12.4 5.4C13.1 6.4 13 7.1 12.3 7.9"/><path d="M12 8.8C12.7 9.8 12.6 10.5 11.9 11.3"/></g></svg><span>16</span></figure>
+        <figure><svg viewBox="0 0 16 16" width="24" height="24"><g fill="currentColor"><path opacity=".95" d="M2.5 4.6C5.8 2.6 10.2 2.8 13.2 4.6 10.4 6.7 6 6.9 2.5 4.6Z"/><path opacity=".55" d="M2.1 8C5.4 6 9.8 6.2 12.8 8 10 10.1 5.6 10.3 2.1 8Z"/><path opacity=".95" d="M1.7 11.4C5 9.4 9.4 9.6 12.4 11.4 9.6 13.5 5.2 13.7 1.7 11.4Z"/></g><g fill="none" stroke="currentColor" stroke-width="1.1" opacity=".9"><path d="M12.4 5.4C13.1 6.4 13 7.1 12.3 7.9"/><path d="M12 8.8C12.7 9.8 12.6 10.5 11.9 11.3"/></g></svg><span>24</span></figure>
+        <figure><svg viewBox="0 0 16 16" width="48" height="48"><g fill="currentColor"><path opacity=".95" d="M2.5 4.6C5.8 2.6 10.2 2.8 13.2 4.6 10.4 6.7 6 6.9 2.5 4.6Z"/><path opacity=".55" d="M2.1 8C5.4 6 9.8 6.2 12.8 8 10 10.1 5.6 10.3 2.1 8Z"/><path opacity=".95" d="M1.7 11.4C5 9.4 9.4 9.6 12.4 11.4 9.6 13.5 5.2 13.7 1.7 11.4Z"/></g><g fill="none" stroke="currentColor" stroke-width="1.1" opacity=".9"><path d="M12.4 5.4C13.1 6.4 13 7.1 12.3 7.9"/><path d="M12 8.8C12.7 9.8 12.6 10.5 11.9 11.3"/></g></svg><span>48</span></figure>
+      </div>
+      <div class="hint">Three filled loops, slanted, alternating depth — closest to the reference.</div>
+    </div>
+
+    <div class="card">
+      <h2>C <span>coil strokes</span></h2>
+      <div class="sizes">
+        <figure><svg viewBox="0 0 16 16" width="16" height="16"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3.4 4.2C6.6 3 9.4 3.4 12.7 4.9"/><path opacity=".55" d="M3.1 7.3C6.3 6.1 9.1 6.5 12.4 8"/><path d="M2.8 10.4C6 9.2 8.8 9.6 12.1 11.1"/></g></svg><span>16</span></figure>
+        <figure><svg viewBox="0 0 16 16" width="24" height="24"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3.4 4.2C6.6 3 9.4 3.4 12.7 4.9"/><path opacity=".55" d="M3.1 7.3C6.3 6.1 9.1 6.5 12.4 8"/><path d="M2.8 10.4C6 9.2 8.8 9.6 12.1 11.1"/></g></svg><span>24</span></figure>
+        <figure><svg viewBox="0 0 16 16" width="48" height="48"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3.4 4.2C6.6 3 9.4 3.4 12.7 4.9"/><path opacity=".55" d="M3.1 7.3C6.3 6.1 9.1 6.5 12.4 8"/><path d="M2.8 10.4C6 9.2 8.8 9.6 12.1 11.1"/></g></svg><span>48</span></figure>
+      </div>
+      <div class="hint">Bold slanted bars; safest at 16 px.</div>
+    </div>
+
+    <div class="card">
+      <h2>D <span>ribbon with fold</span></h2>
+      <div class="sizes">
+        <figure><svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M2.4 11.6C4.9 8.9 9.4 6.1 13.6 3.2L12.2 5.9C8.9 7.9 6.1 10.4 4.1 13.4Z"/><path fill="currentColor" opacity=".6" d="M2.4 11.6C4.4 8.6 7.2 6.1 10.5 4.1L8.9 6.4C6.9 8 4.9 10 3.4 12.4Z"/><path fill="currentColor" opacity=".45" d="M13.6 3.2 12.2 5.9 10.5 4.1Z"/></svg><span>16</span></figure>
+        <figure><svg viewBox="0 0 16 16" width="24" height="24"><path fill="currentColor" d="M2.4 11.6C4.9 8.9 9.4 6.1 13.6 3.2L12.2 5.9C8.9 7.9 6.1 10.4 4.1 13.4Z"/><path fill="currentColor" opacity=".6" d="M2.4 11.6C4.4 8.6 7.2 6.1 10.5 4.1L8.9 6.4C6.9 8 4.9 10 3.4 12.4Z"/><path fill="currentColor" opacity=".45" d="M13.6 3.2 12.2 5.9 10.5 4.1Z"/></svg><span>24</span></figure>
+        <figure><svg viewBox="0 0 16 16" width="48" height="48"><path fill="currentColor" d="M2.4 11.6C4.9 8.9 9.4 6.1 13.6 3.2L12.2 5.9C8.9 7.9 6.1 10.4 4.1 13.4Z"/><path fill="currentColor" opacity=".6" d="M2.4 11.6C4.4 8.6 7.2 6.1 10.5 4.1L8.9 6.4C6.9 8 4.9 10 3.4 12.4Z"/><path fill="currentColor" opacity=".45" d="M13.6 3.2 12.2 5.9 10.5 4.1Z"/></svg><span>48</span></figure>
+      </div>
+      <div class="hint">A single diagonal ribbon with a fold; no loops.</div>
+    </div>
+
+  </div>
+</body>
+</html>

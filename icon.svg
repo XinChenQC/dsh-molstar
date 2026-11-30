@@ -1,17 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Biomolecule View">
-  <defs>
-    <linearGradient id="qbDna" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#8fd0ff"/>
-      <stop offset="1" stop-color="#3d7bbf"/>
-    </linearGradient>
-  </defs>
   <rect width="64" height="64" rx="14" fill="#0f1a26"/>
-  <g fill="none" stroke="url(#qbDna)" stroke-width="4.2" stroke-linecap="round">
-    <path d="M24 12C42 21 42 29 24 38 6 47 6 55 24 60" transform="translate(0 -4)"/>
-    <path d="M40 12C22 21 22 29 40 38 58 47 58 55 40 60" transform="translate(0 -4)"/>
+  <g fill="#7fc4ff">
+    <path opacity="0.95" d="M11 19C24 11 40 12 52 19 41 27 25 28 11 19Z"/>
+    <path opacity="0.55" d="M9 33C22 25 38 26 50 33 39 41 23 42 9 33Z"/>
+    <path opacity="0.95" d="M7 47C20 39 36 40 48 47 37 55 21 56 7 47Z"/>
   </g>
-  <g stroke="#cfe6fb" stroke-width="2.6" stroke-linecap="round" opacity="0.85">
-    <path d="M26.5 25.5H37.5"/>
-    <path d="M26.5 38.5H37.5"/>
+  <g fill="none" stroke="#cfe6fb" stroke-width="3.4" stroke-linecap="round" opacity="0.9">
+    <path d="M49 22C52 26 52 29 49 32"/>
+    <path d="M47 36C50 40 50 43 47 46"/>
+    <path d="M45 50C48 54 48 57 45 60" opacity="0"/>
   </g>
 </svg>
