@@ -1,22 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Molecular structure viewer">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Biomolecule View">
   <defs>
-    <linearGradient id="msRing" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#3d7bbf"/>
-      <stop offset="1" stop-color="#1f4e7d"/>
+    <linearGradient id="qbDna" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd0ff"/>
+      <stop offset="1" stop-color="#3d7bbf"/>
     </linearGradient>
   </defs>
   <rect width="64" height="64" rx="14" fill="#0f1a26"/>
-  <g fill="none" stroke="url(#msRing)" stroke-width="2.4" stroke-linejoin="round">
-    <path d="M32 13.5 49.5 23.7v20.6L32 54.5 14.5 44.3V23.7Z"/>
-    <path d="M32 13.5 32 34M49.5 23.7 32 34M49.5 44.3 32 34M14.5 44.3 32 34M14.5 23.7 32 34" stroke-opacity="0.55" stroke-width="1.5"/>
+  <g fill="none" stroke="url(#qbDna)" stroke-width="4.2" stroke-linecap="round">
+    <path d="M24 12C42 21 42 29 24 38 6 47 6 55 24 60" transform="translate(0 -4)"/>
+    <path d="M40 12C22 21 22 29 40 38 58 47 58 55 40 60" transform="translate(0 -4)"/>
   </g>
-  <g fill="#e7eef7">
-    <circle cx="32" cy="13.5" r="3.1"/>
-    <circle cx="49.5" cy="23.7" r="2.6"/>
-    <circle cx="49.5" cy="44.3" r="2.6"/>
-    <circle cx="32" cy="54.5" r="3.1"/>
-    <circle cx="14.5" cy="44.3" r="2.6"/>
-    <circle cx="14.5" cy="23.7" r="2.6"/>
+  <g stroke="#cfe6fb" stroke-width="2.6" stroke-linecap="round" opacity="0.85">
+    <path d="M26.5 25.5H37.5"/>
+    <path d="M26.5 38.5H37.5"/>
   </g>
-  <circle cx="32" cy="34" r="4.2" fill="#7fc4ff"/>
 </svg>

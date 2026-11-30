@@ -169,20 +169,19 @@ window.__ModuleLoader__.load({
       return h('style', { 'data-dsh-plugin': 'molstar', dangerouslySetInnerHTML: { __html: STYLES } })
     }
 
-    /** An alpha-helix spring: the card glyph for the biomolecule viewer. */
-    function HelixGlyph(props) {
+    /** A double helix: two crossing strands with base-pair rungs, legible at 16 px. */
+    function BiomoleculeGlyph(props) {
       const extra = props && typeof props === 'object' ? props : {}
       return h(
         'svg',
         Object.assign({ viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': 'true', focusable: 'false' }, extra),
         h(
           'g',
-          { fill: 'none', stroke: 'currentColor', strokeWidth: 1.3, strokeLinecap: 'round', strokeLinejoin: 'round' },
-          h('ellipse', { cx: 8, cy: 3.6, rx: 4.4, ry: 1.75 }),
-          h('ellipse', { cx: 8, cy: 8, rx: 4.4, ry: 1.75 }),
-          h('ellipse', { cx: 8, cy: 12.4, rx: 4.4, ry: 1.75 }),
-          h('path', { d: 'M3.6 3.6V12.4' }),
-          h('path', { d: 'M12.4 3.6V12.4' }),
+          { fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' },
+          h('path', { d: 'M5.6 2C10 4 10 6 5.6 8 1.2 10 1.2 12 5.6 14' }),
+          h('path', { d: 'M10.4 2C6 4 6 6 10.4 8 14.8 10 14.8 12 10.4 14' }),
+          h('path', { d: 'M6.3 6.3H9.7', strokeWidth: 1 }),
+          h('path', { d: 'M6.3 9.7H9.7', strokeWidth: 1 }),
         ),
       )
     }
@@ -417,7 +416,7 @@ window.__ModuleLoader__.load({
                     order: 50,
                     title: () => t('panel.title'),
                     description: () => t('guide.description'),
-                    icon: HelixGlyph,
+                    icon: BiomoleculeGlyph,
                   },
                 ],
               })
