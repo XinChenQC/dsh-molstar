@@ -4,6 +4,21 @@
   "private": true,
   "description": "Inspect molecular structures in a Mol*-style 3D panel and send the picked residue back to the composer",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/QuantaBricks/dsh-molstar.git"
+  },
+  "homepage": "https://github.com/QuantaBricks/dsh-molstar#readme",
+  "bugs": {
+    "url": "https://github.com/QuantaBricks/dsh-molstar/issues"
+  },
+  "keywords": [
+    "dsh",
+    "plugin",
+    "molstar",
+    "molecule",
+    "viewer"
+  ],
   "type": "module",
   "exports": {
     ".": "./index.js",
