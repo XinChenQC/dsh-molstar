@@ -148,6 +148,12 @@ window.__ModuleLoader__.load({
 .ms-input:focus{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:-1px}
 .ms-select{flex:1;min-width:160px;height:30px;padding:0 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
 .ms-select:focus{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:-1px}
+.ms-file-label{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.ms-picker{max-height:280px;overflow:auto;border-bottom:1px solid var(--dsw-alias-border-l1);padding:4px 0}
+.ms-picker-row{display:block;width:100%;text-align:left;padding:6px 12px;border:0;background:transparent;color:var(--dsw-alias-label-primary);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-picker-row:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.ms-picker-row-current{color:var(--dsw-alias-brand-primary)}
+.ms-picker-empty{display:block;padding:8px 12px;font-size:12px;color:var(--dsw-alias-label-secondary)}
 .ms-files{display:flex;gap:6px;flex-wrap:wrap;max-height:74px;overflow:auto;padding:8px 12px;border-bottom:1px solid var(--dsw-alias-border-l1)}
 .ms-file{height:24px;padding:0 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary);font-size:12px;cursor:pointer;white-space:nowrap}
 .ms-file:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
@@ -265,6 +271,7 @@ window.__ModuleLoader__.load({
       const [failure, setFailure] = useState('')
       const [pathInput, setPathInput] = useState('')
       const [directory, setDirectory] = useState('')
+      const [pickerOpen, setPickerOpen] = useState(false)
       const [files, setFiles] = useState([])
       const [filesNote, setFilesNote] = useState('')
       const [selection, setSelection] = useState(null)
@@ -367,30 +374,49 @@ window.__ModuleLoader__.load({
           'div',
           { className: 'ms-bar' },
           h(
-            'select',
-            {
-              className: 'ms-select',
-              value: pathInput,
-              'aria-label': t('dialog.path'),
-              title: directory || '',
-              onChange: (event) => {
-                const next = event.target.value
-                if (next === '__parent__') {
-                  const parent = parentOf(directory)
-                  if (parent !== '') browse(parent)
-                  return
-                }
-                setPathInput(next)
-                if (next !== '') openPath(next)
-              },
-            },
-            h('option', { value: '' }, `${t('dialog.pickFile')} · ${directory || ''} (${files.length})`),
-            parentOf(directory) === '' ? null : h('option', { value: '__parent__' }, `..  ${parentOf(directory)}`),
-            files.map((file) => h('option', { key: file.path, value: file.path }, relativeTo(directory, file.path))),
+            'span',
+            { className: 'ms-file-label', title: pathInput || directory || '' },
+            pathInput ? relativeTo(directory, pathInput) : t('dialog.empty'),
           ),
-          h('button', { type: 'button', className: 'ms-button', onClick: () => browse(), disabled: busy }, t('dialog.refresh')),
-          filesNote ? h('span', { className: 'ms-note' }, filesNote) : null,
+          h(
+            'button',
+            { type: 'button', className: 'ms-button', onClick: () => setPickerOpen((open) => !open), disabled: busy },
+            t('dialog.open'),
+          ),
         ),
+        pickerOpen
+          ? h(
+              'div',
+              { className: 'ms-picker', role: 'listbox', 'aria-label': t('dialog.pickFile') },
+              parentOf(directory) === ''
+                ? null
+                : h(
+                    'button',
+                    { type: 'button', className: 'ms-picker-row', onClick: () => browse(parentOf(directory)) },
+                    `..  ${parentOf(directory)}`,
+                  ),
+              files.length === 0
+                ? h('span', { className: 'ms-picker-empty' }, filesNote || t('dialog.noFiles'))
+                : null,
+              files.map((file) =>
+                h(
+                  'button',
+                  {
+                    key: file.path,
+                    type: 'button',
+                    className: file.path === pathInput ? 'ms-picker-row ms-picker-row-current' : 'ms-picker-row',
+                    title: file.path,
+                    onClick: () => {
+                      setPickerOpen(false)
+                      setPathInput(file.path)
+                      openPath(file.path)
+                    },
+                  },
+                  relativeTo(directory, file.path),
+                ),
+              ),
+            )
+          : null,
         h(
           'div',
           { className: 'ms-body' },
