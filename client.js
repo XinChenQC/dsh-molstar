@@ -328,7 +328,7 @@ window.__ModuleLoader__.load({
           if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
           const text = await response.text()
           const format = response.headers.get('x-molstar-format') || 'pdb'
-          const info = await viewer.loadStructure({ text, format, label: trimmed }, { append: true })
+          const info = await viewer.loadStructure({ text, format, label: trimmed })
           setMeta(info)
           setStatus('ready')
           setSelection(null)
@@ -352,7 +352,7 @@ window.__ModuleLoader__.load({
           if (extension === 'cif' || extension === 'mmcif' || extension === 'mcif') format = 'cif'
           else if (extension === 'sdf' || extension === 'mol' || extension === 'mol2') format = 'sdf'
           else if (extension === 'xyz') format = 'xyz'
-          const info = await viewer.loadStructure({ text, format, label: file.name }, { append: true })
+          const info = await viewer.loadStructure({ text, format, label: file.name })
           setMeta(info)
           setPathInput(file.name)
           setStatus('ready')
