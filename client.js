@@ -90,6 +90,47 @@ window.__ModuleLoader__.load({
     let sequence = 0
     const listeners = new Set()
 
+    /**
+     * Chat-issued commands live outside the panel: the poller runs for as long
+     * as the plugin is mounted, so a command opens the Sidebar page itself
+     * instead of waiting for the user to visit the start page first.
+     */
+    let pendingCommand = null
+    let commandRevision = 0
+    let sidebarRight = null
+    const commandListeners = new Set()
+
+    function publishCommand(command) {
+      pendingCommand = command
+      for (const listener of commandListeners) listener()
+    }
+
+    function takePendingCommand() {
+      const command = pendingCommand
+      pendingCommand = null
+      return command
+    }
+
+    async function pollCommands() {
+      try {
+        const response = await fetch(`/molstar/command?since=${commandRevision}`, { headers: { accept: 'application/json' } })
+        if (!response.ok) return
+        const command = await response.json()
+        if (!command || typeof command.rev !== 'number') return
+        commandRevision = command.rev
+        publishCommand(command)
+        if (sidebarRight && typeof sidebarRight.openTab === 'function') {
+          try {
+            sidebarRight.openTab(TAB_KIND)
+          } catch {
+            /* the page opens when the user visits the Sidebar */
+          }
+        }
+      } catch {
+        /* the Host may be restarting; the next tick retries */
+      }
+    }
+
     function publish() {
       for (const listener of listeners) listener()
     }
@@ -274,7 +315,6 @@ window.__ModuleLoader__.load({
       const [pathInput, setPathInput] = useState('')
       const [directory, setDirectory] = useState('')
       const fileInputRef = useRef(null)
-      const commandTimer = useRef(null)
       const [files, setFiles] = useState([])
       const [filesNote, setFilesNote] = useState('')
       const [selection, setSelection] = useState(null)
@@ -307,7 +347,8 @@ window.__ModuleLoader__.load({
               setPathInput(current.path)
               await openPath(current.path, viewer)
             }
-            if (!disposed) startCommandPolling()
+            const queued = takePendingCommand()
+            if (queued && !disposed) await runCommand(queued)
           })
           .catch((cause) => {
             if (disposed) return
@@ -316,7 +357,6 @@ window.__ModuleLoader__.load({
           })
         return () => {
           disposed = true
-          if (commandTimer.current !== null) window.clearInterval(commandTimer.current)
           if (viewerRef.current) viewerRef.current.dispose()
           viewerRef.current = null
         }
@@ -370,20 +410,18 @@ window.__ModuleLoader__.load({
         }
       }
 
-      /** Poll the Host for chat-issued commands; a command is applied once. */
-      function startCommandPolling() {
-        let revision = 0
-        commandTimer.current = window.setInterval(async () => {
-          try {
-            const command = await fetchJson(`/molstar/command?since=${revision}`)
-            if (!command || typeof command.rev !== 'number') return
-            revision = command.rev
-            await runCommand(command)
-          } catch {
-            /* the Host may be restarting; next tick retries */
-          }
-        }, 800)
-      }
+      /** Run any command that arrives while this page is mounted. */
+      useEffect(() => {
+        const listener = () => {
+          const command = takePendingCommand()
+          if (command) runCommand(command)
+        }
+        commandListeners.add(listener)
+        return () => {
+          commandListeners.delete(listener)
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, [])
 
       async function openPath(value, viewer = viewerRef.current) {
         const trimmed = String(value || '').trim()
@@ -492,6 +530,12 @@ window.__ModuleLoader__.load({
         ctx.effect(() => ctx.locale.subscribe(() => publish()), 'molstar: active locale')
 
         const tabs = ctx.get('sidebarRightTabs')
+        sidebarRight = ctx.get('sidebarRight') ?? null
+        ctx.effect(() => {
+          const timer = window.setInterval(pollCommands, 800)
+          pollCommands()
+          return () => window.clearInterval(timer)
+        }, 'molstar: command poller')
         if (tabs) {
           ctx.effect(() => {
             try {

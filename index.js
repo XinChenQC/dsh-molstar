@@ -249,7 +249,14 @@ function createHandler(getRoot, state, hasConfiguredRoot) {
         return json({ ok: true, rev: state.command.rev })
       }
       const since = Number(url.searchParams.get('since') || '0')
+      state.debug.polls += 1
+      state.debug.lastSince = since
+      state.debug.lastPollAt = new Date().toISOString()
       return json(state.command.rev > since ? state.command : null)
+    }
+
+    if (pathname === BASE + '/debug') {
+      return json(state.debug)
     }
 
     if (pathname === BASE + '/files') {
@@ -313,7 +320,11 @@ export const inject = ['webServer']
 export function apply(ctx, config) {
   const configuredRoot = config && typeof config.root === 'string' && config.root.trim() !== '' ? config.root : null
   const getRoot = () => configuredRoot ?? process.cwd()
-  const state = { current: { path: null, format: null, updatedAt: null }, command: { rev: 0, action: null, payload: null } }
+  const state = {
+    current: { path: null, format: null, updatedAt: null },
+    command: { rev: 0, action: null, payload: null },
+    debug: { polls: 0, lastSince: 0, lastPollAt: null },
+  }
 
   ctx.effect(
     () => ctx.webServer.register({ kind: 'prefix', path: BASE, resource: createHandler(getRoot, state, configuredRoot !== null) }),
