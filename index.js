@@ -27,7 +27,7 @@ const BASE = '/molstar'
  * Version stamped on the viewer module URL. Bumping it here (and remounting the
  * plugin) makes the browser fetch a fresh adapter without restarting the app.
  */
-const VIEWER_VERSION = '0.12.1'
+const VIEWER_VERSION = '0.12.2'
 /** Upstream commit the vendored build was made from, surfaced for verification. */
 const VIEWER_COMMIT = 'a2d6997'
 
