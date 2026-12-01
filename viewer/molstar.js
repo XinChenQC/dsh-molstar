@@ -76,6 +76,24 @@ function molstarFormat(format) {
   return value
 }
 
+/** Ligand components of the loaded structure, found by the easy-viewer's tags. */
+function ligandComponents(viewer) {
+  const structures = viewer && viewer.plugin && viewer.plugin.managers && viewer.plugin.managers.structure
+    ? viewer.plugin.managers.structure.hierarchy.current.structures
+    : []
+  const found = []
+  for (const structure of structures) {
+    for (const component of structure.components) {
+      const tags = (component.cell && component.cell.transform && component.cell.transform.tags) || []
+      const params = component.cell && component.cell.transform ? component.cell.transform.params : undefined
+      const isLigand = tags.includes('structure-component-static-ligand')
+        || (params && params.type && params.type.name === 'static' && params.type.params === 'ligand')
+      if (isLigand) found.push(component)
+    }
+  }
+  return found
+}
+
 /**
  * Set the scene background. Mol* only takes flat colours, so the gradient
  * variants paint a CSS gradient behind a transparent canvas and fall back to a
@@ -236,6 +254,14 @@ export async function createViewer(container, options = {}) {
           opts.rainbowPalette = String(value.palette)
         }
         await run('theme', () => viewer.setColorTheme(theme, Object.keys(opts).length > 0 ? opts : undefined))
+        // The theme call covers every component; keep the ligand's element colours.
+        if (value.ligandColor !== false) {
+          await run('ligandColor', async () => {
+            const ligands = ligandComponents(viewer)
+            if (ligands.length === 0) return
+            await viewer.plugin.managers.structure.component.updateRepresentationsTheme(ligands, { color: 'element-symbol' })
+          })
+        }
       }
 
       // Representation per chain (or every chain the client listed).
