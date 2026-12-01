@@ -1,86 +1,221 @@
-# Molecular structure viewer
+# Biomolecule View (`dsh-molstar`)
 
-Opens a structure in a dialog over the conversation, lists the structure files
-of a folder, and turns a click on an atom into a reference line in the draft.
+A DSH plugin that puts a Mol* structure viewer in the right Sidebar and lets a
+chat instruction drive it: open a protein, change the representation, colour,
+background, camera. Structures stay local; only the PDB lookup goes out.
 
-## What it does
+---
 
-- A **Biomolecule View** card on the right Sidebar's start page, next to
-  Workspace files / New terminal / Browser. Picking it opens the viewer as a
-  dockable Sidebar page.
-- The page reads `.pdb`, `.cif`/`.mmcif`, `.sdf`/`.mol`/`.mol2`, `.xyz` and
-  `.pdbqt` files through this bundle's Host route. Files never leave the machine.
-- **List folder** lists structure files in the configured root (or a typed
-  directory) and offers them as chips.
-- Clicking an atom shows its residue; **Insert reference** writes
-  `<file> <chain>:<resSeq> <resName>` at the composer caret.
-- The Host remembers the last opened structure, so reopening the page restores
-  it and the current agent turn can refer to the same file.
+## Quick start
 
-## Limitations of this version
+1. **Install** — Plugins → Discover → *Biomolecule View*, or add this directory
+   with Plugins → Add plugin.
+2. **Open** — right Sidebar → Start page → the **Biomolecule View** card, or just
+   ask in chat: *“打开 1ubq”*.
+3. **Command it in chat** — say what you want; the agent turns it into a command
+   and the panel applies it within a second.
 
-- `viewer/` ships a **placeholder** viewer, not Mol*: PDB only, one picked atom
-  at a time, no surfaces, no cartoon, no CIF. It exists so the plugin can be
-  installed and exercised end to end; replace it with a Mol* build (below).
-- No agent-facing tool yet. The host half exposes routes only
-  (`/molstar/files`, `/molstar/structure`, `/molstar/current`,
-  `/molstar/viewer/*`); a `molstar_open` tool needs `@deepseek-ai/dsh-tools`
-  resolution from the installation and is the next step.
-- One structure at a time; no multi-model alignment, no trajectory.
+No restart is needed after the first install. Later viewer updates load when the
+panel is reopened (the version is read from `viewer/version.json`).
 
-## Replacing the placeholder with Mol*
+---
 
-1. Build QB-molstar's `easy-viewer` app:
-   `node ./scripts/build.mjs -a easy-viewer --prd` (in that repository) and copy
-   `build/easy-viewer/*` into this package's `viewer/` directory.
-2. Keep the module contract this bundle calls:
+## How to ask for things
 
-   ```js
-   export async function createViewer(container, { onSelection }) {
-     // mount Mol*, call onSelection({ chain, resSeq, resName, atom, isHet })
-     return { loadStructure, getSelection, clearSelection, screenshot, dispose }
-   }
-   ```
+Anything in the tables below can be phrased naturally. The agent translates it
+into one command and reports what was applied.
 
-   Write `viewer/molstar.js` as a thin adapter over `molstar.EasyViewer` (the
-   production build is a UMD bundle exposing `window.molstar`); the adapter is
-   the only file that knows about Mol*.
-3. Reload the page. Cached viewer assets revalidate (`cache-control: no-cache`).
+### Structures
+
+| Say | Command | Notes |
+|---|---|---|
+| 打开 1ubq / open 6w63 | `open&pdbId=<id>` | fetched through the plugin Host from RCSB |
+| 打开 net/x.pdb | `open&path=<file>` | any `.pdb .cif .mmcif .sdf .mol .mol2 .xyz .pdbqt` |
+| 换个蛋白 / 重新加载 | `open` (again) | replaces the current structure |
+
+Loading always **replaces** the scene: the previous structure is dropped.
+
+### Representation
+
+| Say | `representation` |
+|---|---|
+| ribbon / 卡通 / 飘带 | `cartoon` |
+| tube / 管状 | `backbone` |
+| 球棍 / ball and stick | `ball-and-stick` |
+| 空间填充 | `spacefill` |
+| 表面 | `molecular-surface` |
+| 线框 / 点 | `line` / `point` |
+
+### Colour
+
+| Say | Parameters |
+|---|---|
+| 彩虹渐变 | `theme=sequence-id&palette=rainbow` |
+| 蓝色渐变 | `theme=sequence-id&palette=blue` |
+| 日落 / 海洋 / 森林 | `palette=sunset` / `ocean` / `forest` |
+| 按链着色 | `theme=chain-id` |
+| 按元素 | `theme=element-symbol` |
+| 疏水 / 电荷 / 二级结构 | `theme=hydrophobicity` / `residue-charge` / `secondary-structure` |
+| 纯白 / 纯灰 / 自定义色 | `theme=uniform&color=#ffffff` |
+
+Applying a theme keeps the ligand's element colours, so the ligand stays
+distinguishable from the protein. Pass `ligandColor=false` to colour the ligand
+too.
+
+> Order matters inside one call: a representation change rebuilds the
+> representations and resets their colour. Send `representation` **and** `theme`
+> in the same spec — the adapter applies the representation first, then the
+> theme.
+
+### Background, outline, lighting
+
+| Say | Parameters |
+|---|---|
+| 背景白 / 黑 / 深蓝 / 蓝黑渐变 | `background=#ffffff` / `#000000` / `#0a1a2f` / `blue-black` |
+| 加描边 / 去描边 / 细描边 | `outline=1` / `none` / `0.4` |
+| 阴影 / 遮蔽 | `shadow=true` / `occlusion=true` |
+| 扁平插画 / 哑光 3D / 高反光 | `baseStyle=cartoon` / `3d` / `reflective` |
+
+### Display switches
+
+| Say | Parameters |
+|---|---|
+| 去水 / 加水 | `water=false` / `true` |
+| 加氢 / 极性氢 / 去氢 | `hydrogens=all` / `polar` / `none` |
+| 显示对称 / 关闭对称 | `symmetry=true` |
+| 隐藏配体 / 显示配体 | `ligandsVisible=false` / `true` |
+| 配体改球棍 | `ligandRepresentation=ball-and-stick` |
+| 显示口袋 / 药效团 | `pocketsVisible=true` / `pharmacophoreVisible=true` |
+
+### Camera
+
+| Say | Command |
+|---|---|
+| 放大到配体 | `focus&target=ligand` |
+| 复位视角 | `set&spec={"reset":true}` |
+| 转起来 / 停 | `set&spec={"spin":true}` / `{"spin":false}` |
+
+---
+
+## Command reference (HTTP)
+
+The panel polls the Host every 0.8 s; commands are queued and applied once.
+
+```
+GET  /molstar/command?action=open&pdbId=6w63
+GET  /molstar/command?action=open&path=C:\data\ligand.pdb
+GET  /molstar/command?action=set&spec={"representation":"backbone","theme":"sequence-id","palette":"rainbow"}
+GET  /molstar/command?action=focus&target=ligand
+GET  /molstar/command?since=<rev>        # the poll endpoint the panel uses
+```
+
+`spec` is a JSON object; every key is optional and independent:
+
+```jsonc
+{
+  "baseStyle": "flat | matte | reflective",
+  "preset": "polymer-and-ligand | illustrative | atomic-detail | molecular-surface",
+  "theme": "sequence-id | chain-id | element-symbol | uniform | hydrophobicity | residue-charge | secondary-structure",
+  "palette": "rainbow | blue | sunset | ocean | forest | pastel | warm | cool",
+  "color": "#ffffff",
+  "representation": "cartoon | backbone | ball-and-stick | spacefill | molecular-surface | line | point",
+  "opacity": 0.8,
+  "ligandColor": false,
+  "ligandsVisible": true,
+  "ligandRepresentation": "ball-and-stick",
+  "water": false,
+  "hydrogens": "none | polar | all",
+  "symmetry": true,
+  "pocketsVisible": true,
+  "pharmacophoreVisible": true,
+  "outline": "none | 0.4 | 1",
+  "shadow": true,
+  "occlusion": false,
+  "reset": true,
+  "spin": false,
+  "background": "#ffffff | black | white | blue-black"
+}
+```
+
+The Host answers with `{ "ok": true, "rev": <timestamp> }`. The panel reports what
+it applied back to `/molstar/report`, which `/molstar/debug` exposes:
+
+```
+GET /molstar/debug
+{ "polls": 512, "lastSince": 1796090034688,
+  "lastReport": { "event": "set", "applied": "theme,ligandColor", "failed": "" } }
+```
+
+`failed` lists the keys that threw, with the exception message — the fastest way
+to see why an instruction had no effect.
+
+### Other routes
+
+| Route | Purpose |
+|---|---|
+| `/molstar/viewer/*` | viewer assets; heavy files are fetched once from the release and cached |
+| `/molstar/viewer/version.json` | build version the client uses to bust its module cache |
+| `/molstar/pdb?id=<pdb>` | RCSB download through the Host (the page CSP blocks direct calls) |
+| `/molstar/structure?path=` | one local structure file as text |
+| `/molstar/files?dir=` | structure files in a folder (3 levels, max 500) |
+| `/molstar/roots` | workspaces known to this Harness |
+| `/molstar/current` | last structure this Host opened |
+
+---
 
 ## Configuration
-
-The bundle patch sets `root`; relative structure paths resolve against it, and
-`null` means the Host process working directory.
 
 ```yaml
 - insert:
     - id: molstar
       name: 'dsh-molstar'
       config:
-        root: null
+        root: null   # default folder for relative structure paths; null = process cwd
 ```
 
-## Routes
+---
 
-| Route | Purpose |
-|---|---|
-| `/molstar/viewer/*` | Viewer assets (JS, CSS, wasm, worker chunks) |
-| `/molstar/files?dir=` | Structure files in a directory |
-| `/molstar/structure?path=` | One structure file as text (≤64 MiB) |
-| `/molstar/current` | Last structure this Host opened |
+## Limitations
 
-## Development
+- **One structure at a time.** Opening replaces the scene; there is no multi-model
+  overlay.
+- **No selection read-back yet.** The vendored build exposes no
+  `onSelectionChange`, so “click a residue and send it to the draft” is not
+  wired; the camera focus is computed from the PDB text instead.
+- **Focus is a camera move, not a Mol* selection.** It centres the ligand's
+  centroid; it does not create a selection or highlight contacts.
+- **Labels follow the representation colour.** A uniform white protein gives
+  white labels unless the representation colour is changed back.
+- **Per-chain targeting** is limited to `chain`/`chainRepresentation`/
+  `chainColor`; arbitrary multi-chain layer stacks are not exposed.
+- **Export** (PNG/GLB/state) is not implemented; use the viewer's own View
+  section.
 
-```bash
-node --check index.js
-node --check client.js
-node --check viewer/molstar.js
+---
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Panel blank after opening a PDB id | page CSP blocked RCSB | it goes through `/molstar/pdb`; if still blank, check `/molstar/current` |
+| Instruction has no effect | key not supported or threw | read `/molstar/debug` → `lastReport.failed` |
+| Still the old viewer UI | module cache | reopen the panel tab; version comes from `version.json` |
+| Install stuck at `added 0` | stale `node_modules/dsh-molstar` junction | remove that folder, reinstall |
+| Colours reset after changing representation | representation rebuild | send representation and theme in one spec |
+
+---
+
+## Layout
+
+```
+index.js             Host: routes, command queue, RCSB proxy, asset cache
+client.js            Client: Sidebar card, command poller, spec executor
+viewer/molstar.js    adapter over the QB-molstar `easy-viewer` build
+viewer/version.json  build version used for cache busting
+viewer/*.html        standalone harness pages for local checks
+scripts/vendor-viewer.mjs  copies a QB-molstar build into viewer/
 ```
 
-Install the directory with **Plugins → Add plugin** or `plugin_manager
-install_bundle`; the plugin appears as `molstar` and adds a button to the
-composer tool row.
-
-## License
-
-MIT for this bundle. Mol* is MIT; PyMOL is not involved.
+The viewer core is **QB-molstar** (`easy-viewer`), built from
+`QuantaBricks/QB-molstar`; the production bundle lives in this repository's
+GitHub Release assets and is downloaded on first use.

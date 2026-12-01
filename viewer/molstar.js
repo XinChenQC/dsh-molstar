@@ -302,6 +302,22 @@ export async function createViewer(container, options = {}) {
       if (value.ligandRepresentation) {
         await run('ligandRepresentation', () => viewer.addLigandLayer(String(value.ligandRepresentation)))
       }
+      if (value.ligandColor) {
+        // Runs after the theme block, so the red survives the element-symbol reset.
+        await run('ligandColorValue', async () => {
+          const ligands = ligandComponents(viewer)
+          if (ligands.length === 0) throw new Error('no ligand in the structure')
+          const color = toColorNumber(value.ligandColor)
+          if (typeof viewer.updateLigandLayerColor === 'function') {
+            await viewer.updateLigandLayerColor(ligands, 'uniform', { uniformColor: color })
+            return
+          }
+          await viewer.plugin.managers.structure.component.updateRepresentationsTheme(ligands, {
+            color: 'uniform',
+            colorParams: { value: color },
+          })
+        })
+      }
 
       // Display switches.
       if (value.water !== undefined) {

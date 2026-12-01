@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Biomolecule View",
-    "description": "A start-page card in the right Sidebar that opens structures in a 3D panel, lists structure files from the workspace, and turns a picked residue into a reference line in the draft."
+    "description": "A Mol* structure viewer in the right Sidebar. Open it from the Biomolecule View card on the Sidebar's start page, or just ask in chat (“open 1ubq”). It loads PDB ids through the Host, lists structure files from the workspace, and applies chat instructions: representation (cartoon, tube, ball-and-stick, surface), colour (sequence rainbow, chain, element, uniform), background, outline, water, hydrogens, spin, and “focus the ligand”. One structure at a time: opening replaces the scene. Picking a residue and sending it back to the draft is not wired yet. Full command reference: README."
   }
 }
