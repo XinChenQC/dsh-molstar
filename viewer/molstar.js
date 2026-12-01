@@ -20,23 +20,31 @@ const CSS_URL = new URL('./molstar.css', import.meta.url).href
 let loading = null
 
 /**
- * Load the viewer build once per page.
+ * Load the viewer build once per page and version.
+ * A new version discards the previously mounted `window.molstar`, so a rebuilt
+ * bundle replaces the running one without reloading the whole page.
+ * @param {string} version - build version from the Host.
  * @returns {Promise<any>} the `molstar` global.
  */
-function loadBuild() {
-  if (typeof window !== 'undefined' && window.molstar && window.molstar.EasyViewer) {
+function loadBuild(version) {
+  const tag = String(version || 'dev')
+  if (typeof window !== 'undefined' && window.__qbMolstarVersion === tag && window.molstar && window.molstar.EasyViewer) {
     return Promise.resolve(window.molstar)
   }
-  if (loading !== null) return loading
-  loading = new Promise((resolve, reject) => {
+  if (loading !== null && loading.tag === tag) return loading.promise
+  if (typeof window !== 'undefined') {
+    try { delete window.molstar } catch { window.molstar = undefined }
+    window.__qbMolstarVersion = tag
+  }
+  const promise = new Promise((resolve, reject) => {
     const link = document.createElement('link')
     link.rel = 'stylesheet'
-    link.href = CSS_URL
+    link.href = `${CSS_URL}?v=${encodeURIComponent(tag)}`
     link.dataset.dshPlugin = 'molstar'
     document.head.appendChild(link)
 
     const script = document.createElement('script')
-    script.src = BUILD_URL
+    script.src = `${BUILD_URL}?v=${encodeURIComponent(tag)}`
     script.async = true
     script.onload = () => {
       if (window.molstar && window.molstar.EasyViewer) resolve(window.molstar)
@@ -45,7 +53,8 @@ function loadBuild() {
     script.onerror = () => reject(new Error('The viewer build could not be loaded.'))
     document.head.appendChild(script)
   })
-  return loading
+  loading = { tag, promise }
+  return promise
 }
 
 /** Parse `#rrggbb`, `rrggbb` or a number into the 0xRRGGBB Mol* expects. */
@@ -111,7 +120,7 @@ function applyBackground(container, viewer, value) {
  * @returns {Promise<object>} viewer handle.
  */
 export async function createViewer(container, options = {}) {
-  const lib = await loadBuild()
+  const lib = await loadBuild(options.version)
   const onSelection = typeof options.onSelection === 'function' ? options.onSelection : () => {}
 
   let generation = 0

@@ -422,6 +422,7 @@ window.__ModuleLoader__.load({
             if (disposed) return
             const viewer = await module.createViewer(hostRef.current, {
               onSelection: (next) => setSelection(next),
+              version: viewerModuleVersion.replace(/^\?v=/, ''),
             })
             if (disposed) {
               viewer.dispose()

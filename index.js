@@ -27,7 +27,9 @@ const BASE = '/molstar'
  * Version stamped on the viewer module URL. Bumping it here (and remounting the
  * plugin) makes the browser fetch a fresh adapter without restarting the app.
  */
-const VIEWER_VERSION = '0.11.4'
+const VIEWER_VERSION = '0.12.0'
+/** Upstream commit the vendored build was made from, surfaced for verification. */
+const VIEWER_COMMIT = 'a2d6997'
 
 /** Directory holding the viewer build shipped with this package. */
 const VIEWER_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'viewer')
@@ -280,7 +282,7 @@ function createHandler(getRoot, state, hasConfiguredRoot) {
     }
 
     if (pathname === BASE + '/version') {
-      return json({ viewer: VIEWER_VERSION })
+      return json({ viewer: VIEWER_VERSION, commit: VIEWER_COMMIT })
     }
 
     if (pathname === BASE + '/debug') {
