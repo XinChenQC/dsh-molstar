@@ -1,7 +1,0 @@
-{
-  "meta": {
-    "title": "Biomolecule View",
-    "description": "A start-page card in the right Sidebar that opens structures in a 3D panel, lists structure files from the workspace, and turns a picked residue into a reference line in the draft.",
-    "detail": "docs/DETAIL.md"
-  }
-}
