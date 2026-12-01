@@ -300,7 +300,25 @@ export async function createViewer(container, options = {}) {
         await run('ligandsVisible', () => viewer.setLigandsVisible(value.ligandsVisible === true || value.ligandsVisible === 'true'))
       }
       if (value.ligandRepresentation) {
-        await run('ligandRepresentation', () => viewer.addLigandLayer(String(value.ligandRepresentation)))
+        await run('ligandRepresentation', async () => {
+          // Replace, do not stack: drop the ligand's current representations,
+          // then add the requested one.
+          const ligands = ligandComponents(viewer)
+          const cells = ligands.flatMap((component) => component.representations || [])
+          if (cells.length > 0 && viewer.plugin && viewer.plugin.state && viewer.plugin.state.data) {
+            await viewer.plugin.state.data.build().to(cells).delete().commit()
+          }
+          await viewer.addLigandLayer(String(value.ligandRepresentation))
+        })
+      }
+      if (value.ligandTheme) {
+        await run('ligandTheme', async () => {
+          const ligands = ligandComponents(viewer)
+          if (ligands.length === 0) return
+          const theme = String(value.ligandTheme)
+          const params = value.ligandColorValue ? { value: toColorNumber(value.ligandColorValue) } : undefined
+          await viewer.plugin.managers.structure.component.updateRepresentationsTheme(ligands, { color: theme, colorParams: params })
+        })
       }
       if (value.ligandColor) {
         // Runs after the theme block, so the red survives the element-symbol reset.
