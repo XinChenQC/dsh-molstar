@@ -12,7 +12,7 @@
  * structure files stay on disk and are read on demand.
  */
 
-import { readFile, readdir, stat } from 'node:fs/promises'
+import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -27,7 +27,7 @@ const BASE = '/molstar'
  * Version stamped on the viewer module URL. Bumping it here (and remounting the
  * plugin) makes the browser fetch a fresh adapter without restarting the app.
  */
-const VIEWER_VERSION = '0.12.0'
+const VIEWER_VERSION = '0.12.1'
 /** Upstream commit the vendored build was made from, surfaced for verification. */
 const VIEWER_COMMIT = 'a2d6997'
 
@@ -175,8 +175,51 @@ function resolveViewerFile(pathname) {
   return file
 }
 
+/**
+ * Resolve one viewer asset. The heavy build files are release assets rather
+ * than package files, so a fresh install stays small and fast; the first panel
+ * open downloads them once into the DSH cache.
+ * @param {string} relative - path inside `viewer/`, forward-slashed.
+ * @returns {Promise<string | null>} absolute file path, or null on failure.
+ */
+async function ensureViewerAsset(relative) {
+  const local = path.join(VIEWER_ROOT, relative)
+  try {
+    const info = await stat(local)
+    if (info.isFile()) return local
+  } catch {
+    /* fall through to the cache */
+  }
+  const home = process.env.DSH_HOME || path.join(homedir(), '.dsh')
+  const cached = path.join(home, 'cache', 'molstar', VIEWER_VERSION, ...relative.split('/'))
+  try {
+    const info = await stat(cached)
+    if (info.isFile()) return cached
+  } catch {
+    /* download it */
+  }
+  const url = `https://github.com/XinChenQC/dsh-molstar/releases/download/v${VIEWER_VERSION}/${relative}`
+  try {
+    const response = await fetch(url)
+    if (!response.ok) return null
+    const body = Buffer.from(await response.arrayBuffer())
+    await mkdir(path.dirname(cached), { recursive: true })
+    await writeFile(cached, body)
+    return cached
+  } catch {
+    return null
+  }
+}
+
 async function serveViewerAsset(pathname) {
-  const file = resolveViewerFile(pathname)
+  let relative
+  try {
+    relative = decodeURIComponent(pathname.slice(VIEWER_BASE.length + 1))
+  } catch {
+    return notFound()
+  }
+  if (relative === '' || relative.includes('\0') || relative.includes('..')) return notFound()
+  const file = await ensureViewerAsset(relative.split('\\').join('/'))
   if (file === null) return notFound()
   try {
     const info = await stat(file)
