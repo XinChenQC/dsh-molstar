@@ -281,11 +281,16 @@ window.__ModuleLoader__.load({
     let viewerModuleVersion = ''
     async function loadViewerModule() {
       let version = VIEWER_QUERY
+      // The version comes from a static file next to the viewer assets, so a
+      // rebuilt bundle is noticed without reloading the Host or the app.
       try {
-        const info = await fetchJson('/molstar/version')
-        if (info && typeof info.viewer === 'string') version = `?v=${info.viewer}`
+        const response = await fetch('/molstar/viewer/version.json?t=' + Date.now(), { cache: 'no-store' })
+        if (response.ok) {
+          const info = await response.json()
+          if (info && typeof info.viewer === 'string') version = `?v=${info.viewer}`
+        }
       } catch {
-        /* keep the built-in query */
+        /* fall back to the constant below */
       }
       // Re-import whenever the Host advertises a different viewer build, so a
       // rebuilt bundle is picked up without restarting the app.
