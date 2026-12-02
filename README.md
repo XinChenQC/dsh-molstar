@@ -8,8 +8,13 @@ background, camera. Structures stay local; only the PDB lookup goes out.
 
 ## Quick start
 
-1. **Install** — Plugins → Discover → *Biomolecule View*, or add this directory
-   with Plugins → Add plugin.
+1. **Install** — Settings → Plugins → Discover → **Manage index sources…** → paste
+   `https://quantabricks.github.io/dsh-plugins/index.json` → save; then install
+   **Biomolecule View** from the Discover card.
+   ⚠️ Do **not** paste that index URL into **Add plugin** — that field wants a
+   plugin repository, and pnpm fails with `ERR_PNPM_TARBALL_EXTRACT` because it
+   would be installing a JSON file. Direct repository install is:
+   `pnpm add github:XinChenQC/dsh-molstar#<commit>`.
 2. **Open** — right Sidebar → Start page → the **Biomolecule View** card, or just
    ask in chat: *“打开 1ubq”*.
 3. **Command it in chat** — say what you want; the agent turns it into a command
