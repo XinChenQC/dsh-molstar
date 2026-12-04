@@ -31,6 +31,7 @@ window.__ModuleLoader__.load({
     const LIST_PATH = '/molstar/files'
     const STRUCTURE_PATH = '/molstar/structure'
     const ROOTS_PATH = '/molstar/roots'
+    const PDB_PATH = '/molstar/pdb'
     /** Shown in the footer so the running build is identifiable. */
     const BUILD_TAG = 'v0.7.3'
 
@@ -517,6 +518,20 @@ window.__ModuleLoader__.load({
             report({ event: 'set', applied: String((result.applied || []).join(',')), failed: String((result.failed || []).join(',')) })
             return
           }
+          if (command.action === 'call') {
+            try {
+              const out = await viewer.call(payload.method, payload.args)
+              report({ event: 'call', method: String(out.method), ok: 'done', result: String(out.result).slice(0, 1200) })
+            } catch (error) {
+              report({ event: 'call', method: String(payload.method || ''), ok: 'error', message: String(error && error.message ? error.message : error) })
+            }
+            return
+          }
+          if (command.action === 'capabilities') {
+            const caps = viewer.capabilities()
+            report({ event: 'capabilities', instance: caps.instance.join(','), helpers: caps.helpers.join(',') })
+            return
+          }
           if (command.action === 'style') {
             if (payload.representation) {
               // "Tube" in the QB menu is Mol*'s `backbone` representation.
@@ -565,12 +580,22 @@ window.__ModuleLoader__.load({
         setStatus('loadingStructure')
         setFailure('')
         try {
-          const response = await fetch(`${STRUCTURE_PATH}?path=${encodeURIComponent(trimmed)}`)
+          // `rcsb:7TDW` (the form `/molstar/current` reports) and a bare
+          // 4-character PDB id both go through the Host's RCSB proxy.
+          const pdbId = /^(?:rcsb:)?([0-9][0-9a-zA-Z]{3})$/.exec(trimmed)
+          let response
+          if (pdbId) {
+            response = await fetch(`${PDB_PATH}?id=${encodeURIComponent(pdbId[1].toUpperCase())}`)
+          } else {
+            response = await fetch(`${STRUCTURE_PATH}?path=${encodeURIComponent(trimmed)}`)
+          }
           if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
           const text = await response.text()
           const format = response.headers.get('x-molstar-format') || 'pdb'
-          const info = await viewer.loadStructure({ text, format, label: trimmed })
+          const label = pdbId ? `rcsb:${pdbId[1].toUpperCase()}` : trimmed
+          const info = await viewer.loadStructure({ text, format, label })
           setMeta(info)
+          setPathInput(label)
           setStatus('ready')
           setSelection(null)
           setNote('')

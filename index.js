@@ -31,6 +31,19 @@ const VIEWER_VERSION = '0.12.3'
 /** Upstream commit the vendored build was made from, surfaced for verification. */
 const VIEWER_COMMIT = 'a2d6997'
 
+/** Every key the panel's `set` action understands (for discovery). */
+const SPEC_KEYS = [
+  'baseStyle', 'preset', 'theme', 'palette', 'color', 'representation', 'chains', 'opacity',
+  'ligandColor', 'ligandsVisible', 'ligandRepresentation', 'ligandTheme',
+  'water', 'hydrogens', 'symmetry', 'pocketsVisible', 'pharmacophoreVisible',
+  'outline', 'shadow', 'occlusion', 'background', 'reset', 'spin',
+  'chain', 'chainRepresentation', 'chainColor', 'chainOpacity', 'chainVisible',
+  'chainTheme', 'chainPalette',
+]
+
+/** Every command action the panel executes (for discovery). */
+const ACTIONS = ['open', 'append', 'set', 'style', 'focus', 'clear', 'call', 'capabilities']
+
 /** Directory holding the viewer build shipped with this package. */
 const VIEWER_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'viewer')
 
@@ -328,6 +341,19 @@ function createHandler(getRoot, state, hasConfiguredRoot) {
       return json({ viewer: VIEWER_VERSION, commit: VIEWER_COMMIT })
     }
 
+    if (pathname === BASE + '/api') {
+      const capabilities = state.debug.capabilities
+      if (!capabilities) {
+        return json({
+          ok: false,
+          error: 'No capabilities reported yet: queue /molstar/command?action=capabilities first',
+          specKeys: SPEC_KEYS,
+          actions: ACTIONS,
+        }, 409)
+      }
+      return json({ ok: true, ...capabilities, specKeys: SPEC_KEYS, actions: ACTIONS })
+    }
+
     if (pathname === BASE + '/debug') {
       return json(state.debug)
     }
@@ -337,6 +363,7 @@ function createHandler(getRoot, state, hasConfiguredRoot) {
       for (const [key, value] of url.searchParams) fields[key] = value
       fields.at = new Date().toISOString()
       state.debug.lastReport = fields
+      if (fields.event === 'capabilities') state.debug.capabilities = fields
       return json({ ok: true })
     }
 
@@ -404,7 +431,7 @@ export function apply(ctx, config) {
   const state = {
     current: { path: null, format: null, updatedAt: null },
     command: { rev: 0, action: null, payload: null },
-    debug: { polls: 0, lastSince: 0, lastPollAt: null },
+    debug: { polls: 0, lastSince: 0, lastPollAt: null, capabilities: null },
   }
 
   ctx.effect(

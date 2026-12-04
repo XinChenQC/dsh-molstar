@@ -216,6 +216,51 @@ export async function createViewer(container, options = {}) {
     },
 
     /**
+     * Everything this build can be told to do, for discovery.
+     * @returns {{ instance: string[], helpers: string[] }}
+     */
+    capabilities() {
+      const instance = []
+      try {
+        const seen = new Set()
+        for (const source of [viewer, viewer ? Object.getPrototypeOf(viewer) : null]) {
+          if (!source) continue
+          for (const name of Object.getOwnPropertyNames(source)) {
+            if (name === 'constructor' || seen.has(name)) continue
+            try {
+              if (typeof viewer[name] === 'function') {
+                seen.add(name)
+                instance.push(name)
+              }
+            } catch { /* ignore unreadable members */ }
+          }
+        }
+      } catch { /* discovery is best effort */ }
+      const helpers = Object.keys(lib).filter((name) => typeof lib[name] === 'function').sort()
+      return { instance: instance.sort(), helpers }
+    },
+
+    /**
+     * Call one viewer method, or one module helper (helpers take the Mol* plugin
+     * as their first argument). This is the escape hatch for controls that do not
+     * have a named spec key yet.
+     * @param {string} method
+     * @param {unknown[]} [args]
+     */
+    async call(method, args) {
+      const name = String(method || '')
+      if (name === '') throw new Error('missing method name')
+      const list = Array.isArray(args) ? args : (args === undefined ? [] : [args])
+      let out
+      if (viewer && typeof viewer[name] === 'function') out = await viewer[name](...list)
+      else if (typeof lib[name] === 'function') out = await lib[name](viewer.plugin, ...list)
+      else throw new Error(`unknown method: ${name}`)
+      let summary
+      try { summary = typeof out === 'string' ? out : (JSON.stringify(out) ?? String(out)) } catch { summary = String(out) }
+      return { method: name, result: String(summary).slice(0, 4000) }
+    },
+
+    /**
      * Apply one style spec covering the viewer's left-panel controls. Every key
      * is independent: one failing control never blocks the others.
      * @param {object} spec
@@ -293,6 +338,31 @@ export async function createViewer(container, options = {}) {
           if (value.chainOpacity !== undefined) layer.alpha = Number(value.chainOpacity)
           await run('chainRepresentation', () => viewer.addChainPresentation({ chain, layers: [layer] }))
         }
+      }
+
+      // Re-colour one chain's existing layer: keeps its representation, changes
+      // only the colour theme (e.g. restore the default `sequence-id` gradient).
+      if (value.chain && value.chainTheme) {
+        const chain = String(value.chain)
+        const type = String(value.chainRepresentation || 'cartoon')
+        const theme = String(value.chainTheme)
+        const opts = {}
+        if (value.chainPalette) opts.rainbowPalette = String(value.chainPalette)
+        if (value.chainColor) opts.uniformColor = toColorNumber(value.chainColor)
+        const options = Object.keys(opts).length > 0 ? opts : undefined
+        await run('chainTheme', async () => {
+          // `updateLayerColor` is a module-level helper taking the plugin first;
+          // older builds may also expose it on the viewer handle.
+          if (typeof lib.updateLayerColor === 'function') {
+            await lib.updateLayerColor(viewer.plugin, chain, type, theme, options)
+            return
+          }
+          if (typeof viewer.updateLayerColor === 'function') {
+            await viewer.updateLayerColor(chain, type, theme, options)
+            return
+          }
+          throw new Error('updateLayerColor unavailable')
+        })
       }
 
       // Ligands.
