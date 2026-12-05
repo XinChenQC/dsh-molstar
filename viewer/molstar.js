@@ -372,11 +372,18 @@ export async function createViewer(container, options = {}) {
       if (value.ligandRepresentation) {
         await run('ligandRepresentation', async () => {
           // Replace, do not stack: drop the ligand's current representations,
-          // then add the requested one.
+          // then add the requested one. Delete by state ref — the builder's
+          // `to(cells).delete()` path resolves a node ref from the cell and
+          // throws "Could not find node 'undefined'" for representation cells.
           const ligands = ligandComponents(viewer)
-          const cells = ligands.flatMap((component) => component.representations || [])
-          if (cells.length > 0 && viewer.plugin && viewer.plugin.state && viewer.plugin.state.data) {
-            await viewer.plugin.state.data.build().to(cells).delete().commit()
+          const refs = ligands
+            .flatMap((component) => component.representations || [])
+            .map((repr) => repr && repr.cell && repr.cell.transform ? repr.cell.transform.ref : undefined)
+            .filter((ref) => typeof ref === 'string' && ref.length > 0)
+          if (refs.length > 0 && viewer.plugin && typeof viewer.plugin.build === 'function') {
+            const builder = viewer.plugin.build()
+            for (const ref of refs) builder.delete(ref)
+            await builder.commit({ canUndo: 'Replace ligand representation' })
           }
           await viewer.addLigandLayer(String(value.ligandRepresentation))
         })
