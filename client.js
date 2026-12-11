@@ -31,7 +31,6 @@ window.__ModuleLoader__.load({
     const LIST_PATH = '/molstar/files'
     const STRUCTURE_PATH = '/molstar/structure'
     const ROOTS_PATH = '/molstar/roots'
-    const PDB_PATH = '/molstar/pdb'
     /** Shown in the footer so the running build is identifiable. */
     const BUILD_TAG = 'v0.7.3'
 
@@ -96,11 +95,14 @@ window.__ModuleLoader__.load({
      * as the plugin is mounted, so a command opens the Sidebar page itself
      * instead of waiting for the user to visit the start page first.
      */
-    let pendingCommand = null
+    let pendingCommands = []
     let commandRevision = 0
     let sidebarRight = null
     let pluginContext = null
     const commandListeners = new Set()
+    const handledRevs = new Set()
+    const mountLog = []
+    if (typeof window !== "undefined") window.__molstarMounts = mountLog
 
     /** Report one command outcome to the Host so a blind session can be debugged. */
     function report(fields) {
@@ -113,13 +115,15 @@ window.__ModuleLoader__.load({
     }
 
     function publishCommand(command) {
-      pendingCommand = command
+      pendingCommands.push(command)
       for (const listener of commandListeners) listener()
     }
 
     function takePendingCommand() {
-      const command = pendingCommand
-      pendingCommand = null
+      const idx = pendingCommands.findIndex(c => !handledRevs.has(c.rev))
+      if (idx === -1) return null
+      const [command] = pendingCommands.splice(idx, 1)
+      handledRevs.add(command.rev)
       return command
     }
 
@@ -134,7 +138,10 @@ window.__ModuleLoader__.load({
         const controller = pluginContext && typeof pluginContext.get === 'function' ? pluginContext.get('sidebarRight') : null
         if (controller && typeof controller.openTab === 'function') {
           try {
-            controller.openTab(TAB_KIND)
+            if (command.action === 'open') {
+              controller.openTab(TAB_KIND, { params: { path: String((command.payload && command.payload.path) || '') }, revealIfOpened: false })
+              report({ event: 'openParams', path: String((command.payload && command.payload.path) || '') })
+            }
             report({ event: 'command', rev: String(command.rev), sidebar: '1', open: 'ok' })
           } catch (error) {
             report({ event: 'command', rev: String(command.rev), sidebar: '1', open: 'error', message: String(error && error.message ? error.message : error) })
@@ -319,6 +326,8 @@ window.__ModuleLoader__.load({
     /** PDB text of the structure currently shown, used for ligand-focused camera moves. */
     let lastStructureText = ''
 
+    let myPath = ''
+
     /** The PDB text of what is shown, re-read from the Host when this panel is fresh. */
     async function ensureStructureText() {
       if (lastStructureText !== '') return lastStructureText
@@ -443,10 +452,11 @@ window.__ModuleLoader__.load({
             setDirectory(listing.directory || startDir)
             setFiles(Array.isArray(listing.files) ? listing.files : [])
             setFilesNote(listing.error ? String(listing.error) : '')
-            const current = await fetchJson('/molstar/current').catch(() => null)
-            if (current && current.path) {
-              setPathInput(current.path)
-              await openPath(current.path, viewer)
+            const ownPath = props && props.params && typeof props.params.path === 'string' ? props.params.path : ''
+            myPath = ownPath
+            if (ownPath !== '') {
+              setPathInput(ownPath)
+              await openPath(ownPath, viewer)
             }
             const queued = takePendingCommand()
             if (queued && !disposed) await runCommand(queued)
@@ -469,6 +479,7 @@ window.__ModuleLoader__.load({
         const viewer = viewerRef.current
         if (viewer === null || !command || !command.action) return
         const payload = command.payload || {}
+        if (typeof payload.path === 'string' && payload.path !== '') myPath = payload.path
         try {
           if (command.action === 'open' || command.action === 'append') {
             let text = typeof payload.text === 'string' ? payload.text : ''
@@ -492,6 +503,7 @@ window.__ModuleLoader__.load({
               }
             }
             if (text !== '') {
+              myPath = typeof payload.path === 'string' ? payload.path : myPath
               setStatus('loadingStructure')
               lastStructureText = text
               const info = await viewer.loadStructure({ text, format, label })
@@ -516,20 +528,6 @@ window.__ModuleLoader__.load({
             }
             const result = await viewer.applySpec(spec)
             report({ event: 'set', applied: String((result.applied || []).join(',')), failed: String((result.failed || []).join(',')) })
-            return
-          }
-          if (command.action === 'call') {
-            try {
-              const out = await viewer.call(payload.method, payload.args)
-              report({ event: 'call', method: String(out.method), ok: 'done', result: String(out.result).slice(0, 1200) })
-            } catch (error) {
-              report({ event: 'call', method: String(payload.method || ''), ok: 'error', message: String(error && error.message ? error.message : error) })
-            }
-            return
-          }
-          if (command.action === 'capabilities') {
-            const caps = viewer.capabilities()
-            report({ event: 'capabilities', instance: caps.instance.join(','), helpers: caps.helpers.join(',') })
             return
           }
           if (command.action === 'style') {
@@ -564,6 +562,11 @@ window.__ModuleLoader__.load({
       /** Run any command that arrives while this page is mounted. */
       useEffect(() => {
         const listener = () => {
+          const idx = pendingCommands.findIndex(c => !handledRevs.has(c.rev))
+          if (idx === -1) return
+          const wanted = pendingCommands[idx].payload && typeof pendingCommands[idx].payload.path === 'string' ? pendingCommands[idx].payload.path : ''
+          const own = myPath === wanted
+          if (!own) return
           const command = takePendingCommand()
           if (command) runCommand(command)
         }
@@ -580,22 +583,12 @@ window.__ModuleLoader__.load({
         setStatus('loadingStructure')
         setFailure('')
         try {
-          // `rcsb:7TDW` (the form `/molstar/current` reports) and a bare
-          // 4-character PDB id both go through the Host's RCSB proxy.
-          const pdbId = /^(?:rcsb:)?([0-9][0-9a-zA-Z]{3})$/.exec(trimmed)
-          let response
-          if (pdbId) {
-            response = await fetch(`${PDB_PATH}?id=${encodeURIComponent(pdbId[1].toUpperCase())}`)
-          } else {
-            response = await fetch(`${STRUCTURE_PATH}?path=${encodeURIComponent(trimmed)}`)
-          }
+          const response = await fetch(`${STRUCTURE_PATH}?path=${encodeURIComponent(trimmed)}`)
           if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
           const text = await response.text()
           const format = response.headers.get('x-molstar-format') || 'pdb'
-          const label = pdbId ? `rcsb:${pdbId[1].toUpperCase()}` : trimmed
-          const info = await viewer.loadStructure({ text, format, label })
+          const info = await viewer.loadStructure({ text, format, label: trimmed })
           setMeta(info)
-          setPathInput(label)
           setStatus('ready')
           setSelection(null)
           setNote('')
@@ -679,8 +672,8 @@ window.__ModuleLoader__.load({
     }
 
     /** Right-Sidebar page body: the viewer without dialog chrome. */
-    function ViewerPanel() {
-      return h(React.Fragment, null, h(Styles, null), h(ViewerContent, { compact: true }))
+    function ViewerPanel({ params }) {
+      return h(React.Fragment, null, h(Styles, null), h(ViewerContent, { compact: true, params }))
     }
 
     return {
@@ -706,6 +699,8 @@ window.__ModuleLoader__.load({
               return tabs.register({
                 id: TAB_ID,
                 kind: TAB_KIND,
+                multiple: true,
+                keepMounted: true,
                 title: () => t('panel.title'),
                 guide: [
                   {
@@ -725,7 +720,22 @@ window.__ModuleLoader__.load({
           }, 'molstar: sidebar tab type')
           report({ event: 'register', ok: 'done' })
           ctx.slots.inject('sidebar.right.pane.tab', () =>
-            ctx.slots.register({ name: 'sidebar.right.pane.tab', key: TAB_ID }, ViewerPanel),
+            ctx.slots.register({ name: 'sidebar.right.pane.tab', key: TAB_ID }, (slotProps) => {
+              let params = null
+              let infoShape = 'no-slotProps'
+              try {
+                infoShape = 'keys:' + Object.keys(slotProps || {}).join(',')
+              } catch { infoShape = 'uninspectable' }
+              try {
+                const info = slotProps && typeof slotProps.useTabInfo === 'function' ? slotProps.useTabInfo() : null
+                params = info && info.tab ? info.tab.navigation.params : null
+                mountLog.push({ at: Date.now(), params: JSON.stringify(params) })
+                report({ event: 'bodyParams', shape: infoShape, params: JSON.stringify(params), tabPath: params && typeof params.path === 'string' ? params.path : 'none' })
+              } catch (cause) {
+                report({ event: 'bodyParams', shape: infoShape, error: String((cause && cause.message) || cause) })
+              }
+              return h(ViewerPanel, { params })
+            }),
           )
         }
 

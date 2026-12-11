@@ -297,6 +297,7 @@ function createHandler(getRoot, state, hasConfiguredRoot) {
           if (key !== 'action') payload[key] = value
         }
         state.command = { rev: Date.now(), action: queryAction, payload }
+        ;(state.commandQueue ??= []).push(state.command)
         return json({ ok: true, rev: state.command.rev })
       }
       if (request.method === 'POST') {
@@ -310,14 +311,17 @@ function createHandler(getRoot, state, hasConfiguredRoot) {
           return json({ ok: false, error: 'Missing "action"' }, 400)
         }
         state.command = { rev: Date.now(), action: payload.action, payload }
+        ;(state.commandQueue ??= []).push(state.command)
         return json({ ok: true, rev: state.command.rev })
       }
       const since = Number(url.searchParams.get('since') || '0')
       state.debug.polls += 1
       state.debug.lastSince = since
       state.debug.lastPollAt = new Date().toISOString()
-      const current = state.command
-      return json(current.action !== null && current.rev > since ? current : null)
+      const queue = Array.isArray(state.commandQueue) ? state.commandQueue : []
+      if (since > 0) state.commandQueue = queue.filter(c => c.rev > since)
+      const remaining = Array.isArray(state.commandQueue) ? state.commandQueue.filter(c => c.rev > since) : []
+      return json(remaining.length > 0 ? remaining[0] : null)
     }
 
     if (pathname === BASE + '/pdb') {

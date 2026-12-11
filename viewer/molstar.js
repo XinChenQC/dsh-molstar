@@ -86,8 +86,14 @@ function ligandComponents(viewer) {
     for (const component of structure.components) {
       const tags = (component.cell && component.cell.transform && component.cell.transform.tags) || []
       const params = component.cell && component.cell.transform ? component.cell.transform.params : undefined
+      // Glycans and other branched residues are classified as `branched`, not
+      // `ligand`, but they still need ligand styling — otherwise Mol* keeps its
+      // carbohydrate (SNFG) representation and the panel's ligand row points at
+      // the wrong component.
       const isLigand = tags.includes('structure-component-static-ligand')
-        || (params && params.type && params.type.name === 'static' && params.type.params === 'ligand')
+        || tags.includes('structure-component-static-branched')
+        || (params && params.type && params.type.name === 'static'
+          && (params.type.params === 'ligand' || params.type.params === 'branched'))
       if (isLigand) found.push(component)
     }
   }
@@ -182,15 +188,44 @@ export async function createViewer(container, options = {}) {
 
   return {
     /**
+     * Add one more structure to the scene without dropping what is already
+     * shown. Mol* keeps each load as its own structure, so a ligand appended
+     * this way is never bonded to the protein that was already loaded.
+     * @param {{ text: string, format?: string, label?: string }} input
+     */
+    async appendStructure(input) {
+      const text = String((input && input.text) || '')
+      const format = molstarFormat(input && input.format)
+      const label = (input && input.label) || 'structure'
+      if (!viewer) await mount()
+      await viewer.loadInputs({ structures: [{ data: text, format, label }] })
+      let count = 1
+      try {
+        const current = viewer.plugin && viewer.plugin.managers && viewer.plugin.managers.structure
+          ? viewer.plugin.managers.structure.hierarchy.current
+          : null
+        if (current && Array.isArray(current.structures)) count = current.structures.length
+      } catch { /* keep the assumed count */ }
+      return { label, atomCount: null, count }
+    },
+
+    /**
      * Show exactly one structure, replacing whatever was shown before.
      * @param {{ text: string, format?: string, label?: string }} input
      */
     async loadStructure(input) {
       const text = String((input && input.text) || '')
       const format = molstarFormat(input && input.format)
-      const label = (input && input.label) || 'structure'
-      unmount()
-      await mount()
+      let label = (input && input.label) || 'structure'
+      // Append mode: the Host sends `label=append::<name>` so a ligand can be
+      // added to the scene without dropping what is already loaded. The client
+      // half needs no change for this; the flag rides on the label.
+      const append = label.startsWith('append::')
+      if (append) label = label.slice('append::'.length) || 'structure'
+      if (!append) {
+        unmount()
+        await mount()
+      }
       await viewer.loadInputs({ structures: [{ data: text, format, label }] })
       let count = 1
       try {
@@ -250,7 +285,18 @@ export async function createViewer(container, options = {}) {
     async call(method, args) {
       const name = String(method || '')
       if (name === '') throw new Error('missing method name')
-      const list = Array.isArray(args) ? args : (args === undefined ? [] : [args])
+      // The panel can only send query-string commands, so complex arguments
+      // arrive as a JSON string. Parse it here instead of trusting the caller.
+      let parsed = args
+      if (typeof parsed === 'string') {
+        try {
+          const value = JSON.parse(parsed)
+          parsed = Array.isArray(value) ? value : [value]
+        } catch {
+          parsed = [parsed]
+        }
+      }
+      const list = Array.isArray(parsed) ? parsed : (parsed === undefined ? [] : [parsed])
       let out
       if (viewer && typeof viewer[name] === 'function') out = await viewer[name](...list)
       else if (typeof lib[name] === 'function') out = await lib[name](viewer.plugin, ...list)
