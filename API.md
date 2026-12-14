@@ -18,6 +18,13 @@ GET  /molstar/command?since=<rev>   # panel poll
 
 `<rev>` is a millisecond timestamp. One command is kept; the panel applies it once.
 
+## Access
+
+`/molstar/command`, `/current`, `/debug`, `/version`, `/report` and `/api` are
+anonymous routes: a local process can queue commands and read state without the
+browser's session Cookie. Structure bytes (`/structure`, `/files`, `/pdb`),
+`/roots` and the viewer assets still require the authenticated page Peer.
+
 ## Actions
 
 | action | fields | purpose |

@@ -422,6 +422,27 @@ function createHandler(getRoot, state, hasConfiguredRoot) {
   }
 }
 
+/**
+ * Routes an agent may drive without a browser Peer.
+ *
+ * WebServer route registrations default to `auth: 'required'`: the panel's fetch
+ * carries the page's session Cookie, but a plain local HTTP call (curl, an agent)
+ * does not, so every /molstar request from outside the page was answered 401.
+ * The control surface therefore opts in to anonymous access; structure bytes,
+ * the file listing and the viewer assets stay behind the authenticated page Peer.
+ */
+const AGENT_ROUTES = new Set([
+  BASE + '/command',
+  BASE + '/current',
+  BASE + '/debug',
+  BASE + '/version',
+  BASE + '/report',
+  BASE + '/api',
+])
+
+/** Route policy: public control surface, authenticated everything else. */
+const routeAuth = (request) => (AGENT_ROUTES.has(request.url.pathname) ? 'anonymous' : 'required')
+
 export const inject = ['webServer']
 
 /**
@@ -439,7 +460,7 @@ export function apply(ctx, config) {
   }
 
   ctx.effect(
-    () => ctx.webServer.register({ kind: 'prefix', path: BASE, resource: createHandler(getRoot, state, configuredRoot !== null) }),
+    () => ctx.webServer.register({ kind: 'prefix', path: BASE, auth: routeAuth, resource: createHandler(getRoot, state, configuredRoot !== null) }),
     'molstar: viewer and structure routes',
   )
 }
